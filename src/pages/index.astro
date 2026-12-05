@@ -1,16 +1,71 @@
 ---
+import MomentHero from "../components/MomentHero.astro";
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content="Underflow — find your people, build together. One place for student collaborations: projects, applications, circles, tasks, feed, inbox, and AI moderation." />
+    <title>Underflow — Find your people. Build together.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+    <style>
+      /* Garcy hero fonts (commercial). The woff2 files are NOT in the repo;
+         drop them into public/assets/fonts/ (see README there). Until then
+         the fallbacks below render: Figtree/system sans, Georgia serif
+         italic, ui-monospace. No code change needed after dropping files. */
+      @font-face {
+        font-family: "Restart Soft";
+        src: url("/assets/fonts/RestartSoft-Regular.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Restart Soft";
+        src: url("/assets/fonts/RestartSoft-Medium.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Restart Soft";
+        src: url("/assets/fonts/RestartSoft-SemiBold.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Restart Soft";
+        src: url("/assets/fonts/RestartSoft-Bold.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "ABC Diatype Mono";
+        src: url("/assets/fonts/ABCDiatypeMono-Regular.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Perfectly Nineties";
+        src: url("/assets/fonts/PerfectlyNineties-SemiboldItalic.woff2") format("woff2");
+        font-weight: 600;
+        font-style: italic;
+        font-display: swap;
+      }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+      body { background: #000; font-family: "Restart Soft", "Figtree", system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <MomentHero />
+  </body>
 </html>

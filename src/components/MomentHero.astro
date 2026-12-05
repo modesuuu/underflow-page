@@ -1,0 +1,136 @@
+---
+/* MomentHero — Garcy Moment-style hero, adapted to Underflow.
+   Cards are real HTML (no screenshots). Ring math follows the REA'd
+   garcy.studio moment.js: CSS 3D ring, rAF tick, drag + inertia. */
+type Card = {
+  title: string;
+  category: string;
+  blurb: string;
+  members: { initials: string; color: string }[];
+  seats: string;
+  skills: string[];
+  status: "Open" | "Reviewing" | "Active" | "Filling fast";
+};
+
+const CARDS: Card[] = [
+  { title: "Design System Sprint", category: "Collaboration", blurb: "Rebuild the Astryx tokens, together.", members: [{ initials: "RA", color: "#35702b" }, { initials: "FA", color: "#b7791f" }, { initials: "AL", color: "#7c6bb3" }], seats: "4/6 seats", skills: ["Figma", "UI/UX"], status: "Open" },
+  { title: "Campus Hackathon 2026", category: "Applications", blurb: "48 hours, one demo, five builders.", members: [{ initials: "GN", color: "#2b6cb0" }, { initials: "AV", color: "#b83280" }], seats: "3/5 seats", skills: ["React", "Node"], status: "Reviewing" },
+  { title: "Study Circle: Databases", category: "Circles", blurb: "Weekly SQL drills, no one left behind.", members: [{ initials: "GN", color: "#2b6cb0" }, { initials: "RA", color: "#35702b" }], seats: "5/8 seats", skills: ["SQL", "MySQL"], status: "Active" },
+  { title: "Portfolio Week Tasks", category: "Tasks", blurb: "Ship one case study a day, all week.", members: [{ initials: "AL", color: "#7c6bb3" }, { initials: "AV", color: "#b83280" }], seats: "2/4 seats", skills: ["Notion", "Figma"], status: "Active" },
+  { title: "Feed Redesign Critique", category: "Feed", blurb: "Tear down the feed, rebuild it cleaner.", members: [{ initials: "RA", color: "#35702b" }, { initials: "FA", color: "#b7791f" }], seats: "3/5 seats", skills: ["Design", "UX"], status: "Open" },
+  { title: "Inbox Zero Challenge", category: "Inbox", blurb: "Every application answered in 24 hours.", members: [{ initials: "GN", color: "#2b6cb0" }, { initials: "AV", color: "#b83280" }], seats: "2/3 seats", skills: ["Comms", "PM"], status: "Open" },
+  { title: "AI Moderation Rules", category: "AI Moderation", blurb: "Fair reports, fast appeals, no grey zone.", members: [{ initials: "FA", color: "#b7791f" }, { initials: "RA", color: "#35702b" }], seats: "2/4 seats", skills: ["AI", "Policy"], status: "Reviewing" },
+  { title: "Mobile App Demo", category: "Collaboration", blurb: "Expo demo ready for the pameran stage.", members: [{ initials: "AL", color: "#7c6bb3" }, { initials: "RA", color: "#35702b" }, { initials: "FA", color: "#b7791f" }], seats: "5/6 seats", skills: ["Expo", "Rust"], status: "Filling fast" },
+  { title: "Thesis Collab: EdTech", category: "Applications", blurb: "Research, writing, and one big defence.", members: [{ initials: "AV", color: "#b83280" }, { initials: "GN", color: "#2b6cb0" }], seats: "2/5 seats", skills: ["Research", "Writing"], status: "Open" },
+  { title: "Circle: Frontend Guild", category: "Circles", blurb: "React, CSS, and honest code reviews.", members: [{ initials: "AV", color: "#b83280" }, { initials: "GN", color: "#2b6cb0" }], seats: "6/10 seats", skills: ["React", "CSS"], status: "Active" },
+  { title: "Planner Board Setup", category: "Tasks", blurb: "Turn a messy collab into a real board.", members: [{ initials: "RA", color: "#35702b" }], seats: "1/3 seats", skills: ["Planning", "Agile"], status: "Open" },
+  { title: "Launch Post: Pameran", category: "Feed", blurb: "One post that makes people show up.", members: [{ initials: "FA", color: "#b7791f" }, { initials: "AL", color: "#7c6bb3" }], seats: "3/4 seats", skills: ["Marketing", "Video"], status: "Active" },
+  { title: "Mentor Inbox Triage", category: "Inbox", blurb: "Route every question to the right mentor.", members: [{ initials: "GN", color: "#2b6cb0" }], seats: "1/2 seats", skills: ["Mentoring"], status: "Reviewing" },
+  { title: "Moderation Appeal Flow", category: "AI Moderation", blurb: "Appeals answered by humans, in 3 days.", members: [{ initials: "RA", color: "#35702b" }, { initials: "FA", color: "#b7791f" }], seats: "2/3 seats", skills: ["Trust", "Safety"], status: "Open" },
+];
+
+const STATUS_COLOR: Record<Card["status"], string> = {
+  Open: "#35702b",
+  Reviewing: "#b7791f",
+  Active: "#2b6cb0",
+  "Filling fast": "#b83280",
+};
+---
+
+<div class="stage" id="stage" data-phase="loading">
+  <section class="next-scene" id="moment-hero" aria-label="Underflow — find your people, build together" aria-describedby="tornado-help" tabindex="0">
+    <div class="tornado" aria-hidden="true">
+      <div class="tornado-cards" id="tornado-cards">
+        {CARDS.map((card) => (
+          <article class="tornado-card">
+            <div class="card-top">
+              <span class="card-cat">{card.category}</span>
+              <span class="card-status"><i style={`background:${STATUS_COLOR[card.status]}`}></i>{card.status}</span>
+            </div>
+            <h3 class="card-title">{card.title}</h3>
+            <p class="card-blurb">{card.blurb}</p>
+            <div class="card-meta">
+              <span class="avatar-stack" aria-label="Members">
+                {card.members.map((m) => (
+                  <span class="avatar" style={`background:${m.color}`}>{m.initials}</span>
+                ))}
+              </span>
+              <span class="card-seats">{card.seats}</span>
+            </div>
+            <div class="card-skills">
+              {card.skills.map((s) => (<span class="chip">{s}</span>))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <h1 class="moment-title" aria-label="Find your people. Build together.">
+      <canvas class="headline-pixels" aria-hidden="true"></canvas>
+      <span class="moment-line"><span>FIND YOUR</span></span>
+      <span class="moment-line"><span>PEOPLE.</span></span>
+      <span class="moment-line"><span>BUILD <em>together.</em></span></span>
+    </h1>
+
+    <p class="tornado-hint" id="tornado-help">DRAG TO EXPLORE &middot; SCROLL TO CONTINUE</p>
+    <button class="moment-continue" id="moment-continue" type="button" disabled aria-label="Continue">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="hero-label">UNDERFLOW &mdash; COLLABORATION PLATFORM</p>
+  </section>
+</div>
+
+<script>
+  import "../scripts/moment-hero.ts";
+</script>
+
+<style>
+  .stage { position: fixed; inset: 0; overflow: clip; border-radius: 0; background: #080808; isolation: isolate; }
+
+  .next-scene { position: absolute; inset: 0; display: block; background: #000; touch-action: none; cursor: grab; user-select: none; }
+  .next-scene:focus { outline: none; }
+  .next-scene.dragging { cursor: grabbing; }
+  .tornado { position: absolute; inset: 0; perspective: 1700px; visibility: hidden; pointer-events: none; }
+  .stage[data-phase="next"] .tornado { visibility: visible; }
+  .tornado-cards { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; }
+  .tornado-card { position: absolute; top: 0; left: 0; width: 180px; height: 238px; border-radius: 8px; overflow: hidden; background: #131313; border: 1px solid rgba(255,255,255,.08); will-change: transform; box-shadow: 0 12px 28px rgba(0,0,0,.33); padding: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-cat { font: 400 8px/1 "ABC Diatype Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #d8e9a8; }
+  .card-status { display: inline-flex; align-items: center; gap: 5px; font: 600 9px/1 "Restart Soft", "Figtree", system-ui, sans-serif; color: #ffffffb3; white-space: nowrap; }
+  .card-status i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .card-title { margin: 0; font: 600 17px/1.15 "Restart Soft", "Figtree", system-ui, sans-serif; letter-spacing: -.01em; color: #e7e7e7; }
+  .card-blurb { margin: 0; font: 400 11px/1.45 "Restart Soft", "Figtree", system-ui, sans-serif; color: #ffffff99; }
+  .card-meta { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+  .avatar-stack { display: flex; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 8px/1 "Restart Soft", "Figtree", system-ui, sans-serif; color: #fff; border: 2px solid #131313; margin-left: -6px; }
+  .avatar:first-child { margin-left: 0; }
+  .card-seats { font: 400 9px/1 "ABC Diatype Mono", ui-monospace, monospace; color: #ffffff80; }
+  .card-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 600 9px/1 "Restart Soft", "Figtree", system-ui, sans-serif; color: #e7e7e7; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 5px 8px; }
+
+  .moment-title { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(78vw, 360px); margin: 0; color: #e7e7e7; font: 600 clamp(22px, 1.8vw, 28px)/.95 "Restart Soft", "Figtree", system-ui, sans-serif; letter-spacing: -.055em; text-transform: uppercase; text-align: center; perspective: 500px; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+  .moment-line { display: flex; justify-content: center; align-items: baseline; }
+  .moment-line > span { white-space: nowrap; opacity: 0; }
+  .moment-title.text-ready .moment-line > span { opacity: 1; }
+  .moment-line em { font-family: "Perfectly Nineties", Georgia, serif; font-weight: 600; font-style: italic; text-transform: none; display: inline-block; max-width: 0; opacity: 0; transform: translateY(16px) rotateX(-100deg); transform-origin: center bottom; transition: max-width 650ms cubic-bezier(.22,1,.36,1), margin 650ms ease, opacity 650ms ease, transform 850ms cubic-bezier(.22,1,.36,1); }
+  .moment-title.for-ready .moment-line em { max-width: 220px; margin-left: 10px; opacity: 1; transform: translateY(0) rotateX(0); }
+  .headline-pixels { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .moment-title.text-ready .headline-pixels { opacity: 0; }
+
+  .tornado-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.38); font: 400 9px/1 "ABC Diatype Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; opacity: 0; transition: opacity 700ms ease; pointer-events: none; margin: 0; white-space: nowrap; }
+  .stage[data-phase="next"] .tornado-hint { opacity: 1; }
+  .moment-continue { position: absolute; bottom: 75px; left: 50%; transform: translateX(-50%); z-index: 4; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.07); color: #bbb; border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity 400ms; }
+  .moment-continue:disabled { opacity: 0; visibility: hidden; pointer-events: none; }
+  .moment-continue:not(:disabled) { opacity: 1; animation: next-ready 650ms cubic-bezier(.2,.8,.3,1), next-float 2400ms 650ms ease-in-out infinite; }
+  @keyframes next-ready { from { transform: translateX(-50%) translateY(8px); } to { transform: translateX(-50%) translateY(0); } }
+  @keyframes next-float { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+  .hero-label { position: absolute; bottom: 28px; left: 20px; z-index: 3; margin: 0; font: 400 9px/1 "ABC Diatype Mono", ui-monospace, monospace; letter-spacing: .12em; color: rgba(255,255,255,.45); }
+
+  @media (max-width: 600px) {
+    .moment-title { font-size: clamp(20px, 5.5vw, 24px); width: 86vw; }
+    .hero-label { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moment-continue:not(:disabled) { animation: none; }
+  }
+</style>
