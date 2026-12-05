@@ -1,0 +1,171 @@
+<div class="zs" id="zero-study">
+  <canvas id="zs-canvas" aria-label="Zero interactive 3D experience (study)"></canvas>
+
+  <!-- Loader -->
+  <div class="zs-loader" id="zs-loader">
+    <div class="zs-loader-orb"></div>
+    <p class="zs-loader-text">LOADING <span id="zs-loader-pct">0</span>%</p>
+    <p class="zs-loader-sub">DRAW A ZERO</p>
+    <div class="zs-loader-ruler"><span>-100 BZ</span><span>-75 BZ</span><span>-50 BZ</span><span>-25 BZ</span><span>0 BZ</span></div>
+  </div>
+
+  <!-- Draw-a-zero gate -->
+  <div class="zs-gate" id="zs-gate">
+    <canvas id="zs-draw"></canvas>
+    <p class="zs-gate-text">DRAW A ZERO</p>
+    <p class="zs-gate-sub">Drag a full circle around the guide ring</p>
+  </div>
+
+  <!-- Persistent chrome (shown after the gate) -->
+  <div class="zs-chrome">
+    <button class="zs-audio" id="zs-audio" type="button">Sound off</button>
+    <div class="zs-ruler" id="zs-ruler">
+      <span>-100 BZ</span><span>-75 BZ</span><span>-50 BZ</span><span>-25 BZ</span><span>0 BZ</span>
+      <i class="zs-ruler-marker" id="zs-ruler-marker"></i>
+    </div>
+    <div class="zs-xp"><img src="/zero-study/ui/xp.webp" alt="XP" width="18" height="18" /><span id="zs-xp-value">0</span> XP</div>
+    <div class="zs-dock">
+      <span class="zs-wordmark">zero</span>
+      <button class="zs-beta" id="zs-beta" type="button">Join Beta</button>
+    </div>
+    <button class="zs-menu-btn" id="zs-menu-btn" type="button">Menu</button>
+    <form class="zs-beta-form" id="zs-beta-form">
+      <button type="button" class="zs-beta-back" id="zs-beta-back" aria-label="Back">←</button>
+      <input type="email" placeholder="enter your email" aria-label="Email" required />
+      <button type="submit">Join Beta</button>
+      <p class="zs-beta-note" id="zs-beta-note">Beta is open to everyone.</p>
+    </form>
+    <nav class="zs-menu" id="zs-menu">
+      <a href="https://learnwithzero.com/" target="_blank" rel="noreferrer">Home</a>
+      <a href="https://learnwithzero.com/letters.html" target="_blank" rel="noreferrer">Letters</a>
+      <a href="https://why.zero.university/" target="_blank" rel="noreferrer">Why Zero</a>
+    </nav>
+  </div>
+
+  <!-- Stage headlines (HTML overlays; the original bakes these into the 3D scene) -->
+  <div class="zs-stage-text" data-stage="0">
+    <p class="zs-kicker">-100 BZ</p>
+    <h2><span class="zs-script">C</span>ollege would<br />land you a job</h2>
+    <p class="zs-scroll-hint">SCROLL ↓</p>
+  </div>
+  <div class="zs-stage-text" data-stage="1">
+    <p class="zs-kicker">-75 BZ</p>
+    <h2><span class="zs-script">T</span>hat&rsquo;s<br />bullsh*t</h2>
+    <button class="zs-hold" type="button" data-hold data-xp="200" data-next="2">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="zs-hold-track" cx="40" cy="40" r="34" /><circle class="zs-hold-ring" cx="40" cy="40" r="34" /></svg>
+      <span class="zs-hold-label">TAP HOLD</span>
+    </button>
+  </div>
+  <div class="zs-stage-text" data-stage="2">
+    <p class="zs-kicker">-50 BZ</p>
+    <h2><span class="zs-script">S</span>hattered<br />glass</h2>
+    <ul class="zs-stats">
+      <li><strong>73%</strong> who land in the wrong first job are still stuck 10 years later</li>
+      <li><strong>25%</strong> of jobless Americans have a degree</li>
+      <li><strong>70%</strong> of grads say their degree didn&rsquo;t prepare them for work</li>
+    </ul>
+  </div>
+  <div class="zs-stage-text" data-stage="3">
+    <p class="zs-kicker">-50 BZ</p>
+    <h2><span class="zs-script">U</span>niversity<br />sells</h2>
+    <p class="zs-body">A degree. A $100k promise. Legal tender for absolutely nothing.</p>
+  </div>
+  <div class="zs-stage-text" data-stage="4">
+    <p class="zs-kicker">-25 BZ</p>
+    <h2><span class="zs-script">B</span>ut companies<br />want someone</h2>
+    <blockquote>&ldquo;There&rsquo;s no need to have a college degree at all. I look for evidence of exceptional ability.&rdquo; — Elon Musk</blockquote>
+    <blockquote>&ldquo;I never cared where someone went to school. I go straight to what&rsquo;s the most impressive thing you&rsquo;ve built.&rdquo; — Sam Altman</blockquote>
+    <button class="zs-hold" type="button" data-hold data-xp="400" data-next="5">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="zs-hold-track" cx="40" cy="40" r="34" /><circle class="zs-hold-ring" cx="40" cy="40" r="34" /></svg>
+      <span class="zs-hold-label">TAP HOLD</span>
+    </button>
+  </div>
+  <div class="zs-stage-text" data-stage="5">
+    <p class="zs-kicker">TUNNEL</p>
+    <h2><span class="zs-script">T</span>unnel<br />reached</h2>
+    <p class="zs-body">End of this study. The 0 BZ city finale (&ldquo;Introducing&rdquo;) was deliberately not built.</p>
+  </div>
+
+  <!-- Scroll length: 6 stages x 100vh, canvas stays fixed. -->
+  <div id="zs-scroll" aria-hidden="true">
+    <section class="zs-section"></section>
+    <section class="zs-section"></section>
+    <section class="zs-section"></section>
+    <section class="zs-section"></section>
+    <section class="zs-section"></section>
+    <section class="zs-section"></section>
+  </div>
+</div>
+
+<script>
+  import "../scripts/zero-study.ts";
+</script>
+
+<style>
+  .zs { position: relative; background: #06110c; color: #e7e7e7; font-family: "Supply Sans", "Inter", system-ui, sans-serif; }
+  #zs-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #zs-scroll { position: relative; z-index: 1; }
+  .zs-section { height: 100vh; }
+  body.zs-locked { overflow: hidden; }
+
+  .zs-loader { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 42%, #b8f53d 0%, #2e7d4f 55%, #0d2b1d 100%); transition: opacity .6s ease, visibility .6s; }
+  .zs-loader.zs-done { opacity: 0; visibility: hidden; pointer-events: none; }
+  .zs-loader-orb { width: 54px; height: 54px; border-radius: 50%; background: #fff; box-shadow: 0 0 60px 18px rgba(255,255,255,.75); }
+  .zs-loader-text { font: 600 13px/1 "PP Supply Mono", monospace; letter-spacing: .2em; margin: 0; }
+  .zs-loader-sub { font: 500 11px/1 "Supply Sans", sans-serif; letter-spacing: .3em; margin: 0; opacity: .8; }
+  .zs-loader-ruler { display: flex; gap: 22px; font: 400 10px/1 "PP Supply Mono", monospace; letter-spacing: .12em; opacity: .75; }
+
+  .zs-gate { position: fixed; inset: 0; z-index: 35; display: none; background: #d9f2e8; }
+  .zs-gate.show { display: block; }
+  #zs-draw { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .zs-gate-text { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); margin: 0; color: #1d3a2a; font: 600 13px/1 "PP Supply Mono", monospace; letter-spacing: .3em; }
+  .zs-gate-sub { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); margin: 0; color: #1d3a2a; font: 400 13px/1.4 "Supply Sans", sans-serif; opacity: .7; }
+
+  .zs-chrome { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .zs-chrome.show { opacity: 1; }
+  .zs-chrome button, .zs-chrome a, .zs-chrome input { pointer-events: auto; }
+  .zs-audio { position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 8px 14px; font: 500 12px/1 "Supply Sans", sans-serif; cursor: pointer; backdrop-filter: blur(8px); }
+  .zs-ruler { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; font: 400 10px/1 "PP Supply Mono", monospace; letter-spacing: .1em; color: rgba(255,255,255,.75); padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.35); }
+  .zs-ruler-marker { position: absolute; bottom: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #b8f53d; transition: left .3s ease; }
+  .zs-xp { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 14px; font: 600 12px/1 "Supply Sans", sans-serif; backdrop-filter: blur(8px); }
+  .zs-dock { position: absolute; bottom: 20px; left: 20px; display: flex; align-items: center; gap: 12px; }
+  .zs-wordmark { font: 600 22px/1 "Supply Sans", sans-serif; letter-spacing: -.02em; }
+  .zs-beta { background: #111; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 10px 18px; font: 600 13px/1 "Supply Sans", sans-serif; cursor: pointer; }
+  .zs-menu-btn { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 10px 16px; font: 500 13px/1 "Supply Sans", sans-serif; cursor: pointer; backdrop-filter: blur(8px); position: absolute; bottom: 20px; right: 20px; }
+  .zs-beta-form { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 8px; background: rgba(255,255,255,.94); border-radius: 999px; padding: 6px 6px 6px 12px; color: #111; }
+  .zs-beta-form.open { display: flex; }
+  .zs-beta-form input { border: 0; outline: 0; background: transparent; font: 400 14px/1 "Supply Sans", sans-serif; width: 180px; }
+  .zs-beta-form button[type="submit"] { background: #111; color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font: 600 13px/1 "Supply Sans", sans-serif; cursor: pointer; }
+  .zs-beta-back { background: transparent; border: 0; font-size: 16px; cursor: pointer; }
+  .zs-beta-note { position: absolute; top: 100%; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.8); font: 400 12px/1.4 "Supply Sans", sans-serif; margin: 8px 0 0; }
+  .zs-menu { position: absolute; bottom: 76px; right: 20px; display: none; flex-direction: column; background: rgba(255,255,255,.92); border-radius: 14px; padding: 8px; min-width: 160px; }
+  .zs-menu.open { display: flex; }
+  .zs-menu a { color: #111; text-decoration: none; font: 500 14px/1.4 "Supply Sans", sans-serif; padding: 10px 12px; border-radius: 8px; }
+  .zs-menu a:hover { background: rgba(0,0,0,.06); }
+
+  .zs-stage-text { position: fixed; z-index: 10; left: 6vw; top: 50%; transform: translateY(-50%); max-width: 520px; opacity: 0; pointer-events: none; transition: opacity .5s ease; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+  .zs-stage-text.active { opacity: 1; pointer-events: auto; }
+  .zs-stage-text[data-stage="1"] { left: auto; right: 6vw; text-align: right; }
+  .zs-stage-text[data-stage="5"] { left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .zs-kicker { font: 400 11px/1 "PP Supply Mono", monospace; letter-spacing: .25em; color: #b8f53d; margin: 0 0 12px; }
+  .zs-stage-text h2 { font: 400 54px/1.02 "STK Bureau Serif", Georgia, serif; margin: 0; color: #f2f7f3; }
+  .zs-script { font-family: "Bethany Elingston", cursive; font-size: 1.5em; line-height: 0; color: #fff; }
+  .zs-body { font: 400 16px/1.5 "Supply Sans", sans-serif; color: rgba(255,255,255,.85); max-width: 420px; }
+  .zs-scroll-hint { font: 400 11px/1 "PP Supply Mono", monospace; letter-spacing: .25em; }
+  .zs-stats { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+  .zs-stats li { font: 400 14px/1.45 "Supply Sans", sans-serif; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); }
+  .zs-stats strong { font-size: 20px; color: #fff; }
+  .zs-stage-text blockquote { margin: 14px 0 0; font: 400 15px/1.5 "STK Bureau Serif", Georgia, serif; font-style: italic; color: rgba(255,255,255,.9); max-width: 440px; }
+  .zs-hold { position: relative; width: 84px; height: 84px; border: 0; background: transparent; cursor: pointer; margin-top: 18px; }
+  .zs-hold svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+  .zs-hold-track { fill: rgba(255,255,255,.08); stroke: rgba(255,255,255,.3); stroke-width: 3; }
+  .zs-hold-ring { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+  .zs-hold-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 10px/1.2 "PP Supply Mono", monospace; letter-spacing: .08em; color: #fff; text-align: center; }
+  .zs-hold.done .zs-hold-ring { stroke: #b8f53d; }
+
+  @media (max-width: 720px) {
+    .zs-stage-text h2 { font-size: 34px; }
+    .zs-ruler { display: none; }
+    .zs-stage-text { left: 5vw; right: 5vw; max-width: none; }
+  }
+</style>

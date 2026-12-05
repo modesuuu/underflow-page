@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Zero study assets - proprietary, local study only, never commit
+study/zero-assets/*
+!study/zero-assets/INVENTORY.md
+
+# Zero study runtime copies - proprietary study assets + three decoder libs, local only
+public/zero-study/
+public/draco/
+public/basis/
