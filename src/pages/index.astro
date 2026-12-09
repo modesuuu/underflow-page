@@ -1,71 +1,28 @@
 ---
-import MomentHero from "../components/MomentHero.astro";
+import UnderflowScene from "../components/UnderflowScene.astro";
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="description" content="Underflow — find your people, build together. One place for student collaborations: projects, applications, circles, tasks, feed, inbox, and AI moderation." />
-    <title>Underflow — Find your people. Build together.</title>
+    <meta name="description" content="Zero clone study (local study only) — scroll-driven WebGL flight up to the tunnel. Not a showcase." />
+    <title>Zero study — up to the tunnel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;600;700&family=Google+Sans+Code:wght@400;700&family=Google+Sans+Flex:wght@500&family=Inter:wght@400;500;600&family=Newsreader:wght@400;500&display=swap" rel="stylesheet" />
     <style>
-      /* Garcy hero fonts (commercial). The woff2 files are NOT in the repo;
-         drop them into public/assets/fonts/ (see README there). Until then
-         the fallbacks below render: Figtree/system sans, Georgia serif
-         italic, ui-monospace. No code change needed after dropping files. */
-      @font-face {
-        font-family: "Restart Soft";
-        src: url("/assets/fonts/RestartSoft-Regular.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "Restart Soft";
-        src: url("/assets/fonts/RestartSoft-Medium.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 500;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "Restart Soft";
-        src: url("/assets/fonts/RestartSoft-SemiBold.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 600;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "Restart Soft";
-        src: url("/assets/fonts/RestartSoft-Bold.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 700;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "ABC Diatype Mono";
-        src: url("/assets/fonts/ABCDiatypeMono-Regular.woff2") format("woff2");
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "Perfectly Nineties";
-        src: url("/assets/fonts/PerfectlyNineties-SemiboldItalic.woff2") format("woff2");
-        font-weight: 600;
-        font-style: italic;
-        font-display: swap;
-      }
-      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
-      body { background: #000; font-family: "Restart Soft", "Figtree", system-ui, sans-serif; }
+      /* Zero study fonts — local study copies, NOT for publishing. */
+      @font-face { font-family: "Supply Sans"; src: url("/underflow-study/fonts/PPSupplySans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "Bethany Elingston"; src: url("/underflow-study/fonts/Bethany%20Elingston.otf") format("opentype"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "PP Supply Mono"; src: url("/underflow-study/fonts/PPSupplyMono-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: "STK Bureau Serif"; src: url("/underflow-study/fonts/STKBureau-SerifBook.otf") format("opentype"); font-weight: 400; font-display: swap; }
+      /* Zero's body base colour (#1C4839) — the loader gradient's edge stop. */
+      html, body { margin: 0; padding: 0; background: #1c4839; }
     </style>
   </head>
   <body>
-    <MomentHero />
+    <UnderflowScene />
   </body>
 </html>

@@ -7,7 +7,7 @@ Purpose: LOCAL STUDY ONLY. These are Zero's proprietary assets. Do NOT publish t
 do NOT ship them in the Underflow landing page. For a real landing page, rebuild
 equivalent assets (models, textures, copy) from scratch.
 
-Downloaded: 2026-12-05, 44 files, 5,0 MB total. All magic bytes verified on the VM
+Downloaded: 2026-12-05, 46 files, ~5,2 MB total (44 original + frost_normal.webp and nav_logo_white.svg added 2026-12-05, step 1 of the loader+ice rebuild). All magic bytes verified on the VM
 (GLB = `glTF`, KTX2 = KTX2 header, WebP = RIFF/WEBP, MP3 = MPEG/ID3, MP4 = ftyp,
 OTF = OTTO). Zero download failures — no 404s.
 City/world/clouds assets were deliberately NOT downloaded (world.ktx2, clouds.ktx2)
@@ -52,6 +52,13 @@ it is a study guide, not a verified fact for every file.
 | stage3_money-hand.webp | 44442 | https://why.zero.university/assets/textures/stage3_money-hand.webp | -50 BZ (money hand) |
 | origami_certificate.webp | 19464 | https://why.zero.university/assets/textures/origami_certificate.webp | -25 BZ |
 | frost.webp | 145028 | https://why.zero.university/assets/textures/frost.webp | Shared (frosted glass) |
+| frost_normal.webp | 136534 | https://why.zero.university/assets/textures/frost_normal.webp | Loader (ice normal map, `uIceNormalTxt`) — was missing, added 2026-12-05 step 1 |
+
+## Brand — `brand/` (1 file)
+
+| File | Size (bytes) | Original URL | Stage |
+|---|---|---|---|
+| nav_logo_white.svg | 3413 | https://why.zero.university/assets/brand/nav_logo_white.svg | Loader (white Zero logo drawn into the loader canvas during the number→logo transition) — was missing, added 2026-12-05 step 1 |
 
 ## Audio — `audio/` (13 files)
 
