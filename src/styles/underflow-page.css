@@ -1,289 +1,3 @@
-<div class="zs" id="underflow-study">
-  <!-- Loader pre-paint (Zero's index.html trick, REA §1.2): the gradient and a
-       dummy "99" paint on the first layout, before any JS runs, so the loader
-       is visible before WebGL boots. The live number is a canvas texture on
-       a fullscreen plane (see underflow-study.ts, class LoaderNumber). -->
-  <div id="bg-gradient" aria-hidden="true"></div>
-  <div id="pre-canvas-99" aria-hidden="true">99</div>
-  <canvas id="zs-canvas" aria-label="Zero interactive 3D experience (study)"></canvas>
-  <div class="zs-vignette" aria-hidden="true"></div>
-  <div class="zs-grain" aria-hidden="true"></div>
-
-  <!-- Loader: only the HUD status pin lives in DOM now ("LOADING..."); the
-       number + logo are drawn by the loader canvas plane. -->
-  <div class="zs-loader" id="zs-loader">
-    <p class="zs-hud-status" id="zs-hud-loading">LOADING...</p>
-  </div>
-
-  <!-- Draw-a-zero gate -->
-  <div class="zs-gate" id="zs-gate">
-    <canvas id="zs-draw"></canvas>
-    <p class="zs-gate-text">DRAW A CIRCLE</p>
-    <p class="zs-gate-sub">Drag a full circle around the guide ring</p>
-  </div>
-
-  <!-- -100 BZ STEP 6: chrome (STAGE_MINUS100_REA.md section 2.8,
-       REWARD_XP_REA.md sections 8/10/11). Hidden until stage-1
-       enter (showBelieved -> showChrome): navbar groups slide
-       y -28 -> 0, .6s back.out(1.5), stagger .1; ruler fades in
-       .6s delay .5s; bottom bar rises y 40 -> 0, .35s power2.out.
-       nav-black theme: light glass pills #ffffff73, text #141414e6.
-       Chrome z 30 sits ABOVE the Hover Lens (z 20) so HUD is never
-       color-dodged, like Zero's HUD over fgPass. The old dormant
-       chrome (plain ruler row, dock wordmark, external menu links)
-       is replaced cleanly -- no duplicates. Conversion is
-       non-functional (study clone): Join Beta expands to the email
-       row like Zero, submit sends nothing, Start now / menu items
-       navigate nowhere. zero_icon.jpg is the one missing asset;
-       the green circle carries an Underflow "u" instead. -->
-  <div class="zs-chrome" id="zs-chrome" aria-hidden="true">
-    <div class="zs-hud-left" id="zs-hud-left">
-      <button class="zs-audio" id="zs-audio" type="button" aria-label="Sound off" aria-pressed="false" title="Sound off"><span class="zs-audio-dash" aria-hidden="true"></span></button>
-    </div>
-    <!-- Desktop ruler: 300x60, top 16, centred, edge-fade mask.
-         Track + ticks are built in TS (minor every ~10vh, majors
-         -100/-75/-50/-25/0 BZ); the 2x18 indicator is fixed at
-         centre and the track translates under it, minor ticks
-         swelling 2x as they pass. Hover swaps in the nav row. -->
-    <div class="zs-ruler" id="zs-ruler">
-      <div class="zs-ruler-track" id="zs-ruler-track"></div>
-      <i class="zs-ruler-indicator" aria-hidden="true"></i>
-      <nav class="zs-ruler-nav" aria-label="Stages">
-        <button type="button" class="is-active" data-stage="stage1">-100 BZ</button>
-        <button type="button" data-stage="stage2">-75 BZ</button>
-        <button type="button" data-stage="stage3">-50 BZ</button>
-        <button type="button" data-stage="stage4">-25 BZ</button>
-        <button type="button" data-stage="stage5">0 BZ</button>
-      </nav>
-    </div>
-    <!-- Mobile ruler: segmented bar + numeric count 100 -> 75 BZ
-         across -100 (REA pv class). -->
-    <div class="zs-ruler-mobile" id="zs-ruler-mobile" aria-hidden="true">
-      <div class="zs-mtl-bars">
-        <span class="zs-mtl-bar"><i class="zs-mtl-fill" id="zs-mtl-fill-0"></i></span>
-        <span class="zs-mtl-bar"><i class="zs-mtl-fill" id="zs-mtl-fill-1"></i></span>
-        <span class="zs-mtl-bar"><i class="zs-mtl-fill" id="zs-mtl-fill-2"></i></span>
-        <span class="zs-mtl-bar"><i class="zs-mtl-fill"></i></span>
-        <span class="zs-mtl-bar"><i class="zs-mtl-fill"></i></span>
-      </div>
-      <span class="zs-mtl-count" id="zs-mtl-count">100 BZ</span>
-    </div>
-    <!-- SCROLL idle prompt: shows after 3s without scroll input,
-         bottom 120 centred, mono pill + 9px bobbing dot. -->
-    <div class="zs-scroll-prompt" id="zs-scroll-prompt" aria-hidden="true"><span class="zs-scroll-prompt-label">SCROLL</span><i class="zs-scroll-prompt-dot" aria-hidden="true"></i></div>
-    <!-- Bottom bar + beta-note: collapsed 426x48 desktop (code
-         REA geometry), bottom 14 centred, dark frosted; clicking
-         Join Beta expands to the email row (~560 wide, the visual
-         REA state). Beta-note floats 10px above the bar. -->
-    <div class="zs-bottom" id="zs-bottom">
-      <div class="zs-beta-note" id="zs-beta-note" role="status"><span id="zs-beta-note-text">Beta is open to everyone.</span><button type="button" id="zs-beta-start">Start now</button></div>
-      <div class="zs-beta-bar" id="zs-beta-bar">
-        <button class="zs-beta-logo" id="zs-beta-logo" type="button" aria-label="Underflow"><span aria-hidden="true">u</span></button>
-        <button class="zs-beta" id="zs-beta" type="button">Join Beta</button>
-        <form class="zs-beta-form" id="zs-beta-form" hidden>
-          <button type="button" class="zs-beta-back" id="zs-beta-back" aria-label="Back">&larr;</button>
-          <input type="email" placeholder="enter your email" aria-label="Email" required />
-          <button type="submit">Join Beta</button>
-        </form>
-        <button class="zs-menu-btn" id="zs-menu-btn" type="button" aria-label="Menu" aria-expanded="false"><span class="zs-menu-lines" aria-hidden="true"></span></button>
-      </div>
-      <nav class="zs-menu" id="zs-menu" hidden aria-label="Menu">
-        <button type="button">Home</button>
-        <button type="button">Letters</button>
-        <button type="button">Why Underflow</button>
-      </nav>
-    </div>
-  </div>
-
-  <!-- PER FLOW blank landing state (user correction 2026-12-06): after the
-       gate exits, the flow lands here — a clean pale background, no text,
-       no reward. The reward screen is a LATER step, built separately. -->
-  <div class="zs-blank" id="zs-blank" aria-hidden="true"></div>
-
-  <!-- XP PILL (this step): standalone, top-right, dummy-styled Figtree.
-       Step 6 integrates it as the navbar right group (top-right
-       desktop, top-left mobile); the count still starts
-       hidden; on the believed enter (stage-1 enter, REA §9.1) it fades in
-       and counts 0 -> 100 over 2s, power2.out. No gold ripple — removed
-       2026-12-07 on user order ("bagian Ripple-nya hapus aja"). -->
-  <div class="zs-xp-pill" id="zs-xp-pill" aria-hidden="true"><img src="/underflow-study/ui/xp.webp" alt="XP" width="16" height="16" /><span id="zs-xp-pill-value">0</span><span class="zs-xp-label">XP</span></div>
-
-  <!-- Whiteout overlay (gate0to1 scrub, REA §5): the bg crossfade (0→67%)
-       and the whiteout (t=.83→1) are mirrored here in DOM, on top of the
-       frost pass's own uWhiteout underneath. -->
-  <div class="zs-whiteout" id="zs-whiteout" aria-hidden="true"></div>
-
-  <!-- Scroll spacer (gate0to1): makes the document scrollable by exactly
-       50vh, so the auto-scroll is a real window scroll (scrollY 0→50vh)
-       driving the scrub — not a timed fade. Hidden until gate0to1 starts. -->
-  <div class="zs-scroll-space" id="zs-scroll-space" aria-hidden="true"></div>
-
-  <!-- "YOU BELIEVED" (this step): PLACEHOLDER sprite decoded from Zero's
-       atlas texts.ktx2 — re-cropped 2026-12-06 to the TRUE glyph extent
-       (atlas rect x 30..1135, y 30..528 -> 1105x498, aspect 2.219). The
-       earlier 775x372 crop cut the phrase at "Belie" (the REA rect was
-       ~75% of the true extent); this crop holds the whole "You Believed"
-       with the script B tail and the final "d" complete, no neighbour
-       text. The user makes his own sprite later; this one is only a
-       stand-in so the dissolve, the scroll hold and the entry timing can be
-       built and verified now. -->
-  <section class="zs-believed" id="zs-believed" aria-hidden="true">
-    <!-- -100 BZ step 3: bg pass canvas (sky -> white -> garden
-         parallax, STAGE_MINUS100_REA.md section 2.5) under the
-         step 2 hands. Layering inside the section: bg z0 < hands
-         z1 < sprite wrap z2 < lens-blur z3 < fg vignette z4 <
-         god rays z5 < Hover Lens z20 (fixed) < XP pill z22.
-         Text over 3D like Zero's textPass; fg over text like
-         Zero's fgPass over tDiffuse; HUD stays above all of it. -->
-    <canvas class="zs-stage1-bg" id="zs-stage1-bg" aria-hidden="true"></canvas>
-    <canvas class="zs-stage1-hands" id="zs-stage1-hands" aria-hidden="true"></canvas>
-    <div class="zs-believed-img-wrap" id="zs-believed-img-wrap">
-      <!-- Entrance is Zero's noise-dissolve shader on this canvas
-           (entrance REA 2026-12-07), not a DOM wipe. The img below is
-           only the fully-revealed fallback if WebGL is unavailable. -->
-      <canvas class="zs-believed-canvas" id="zs-believed-canvas" role="img" aria-label="You Believed"></canvas>
-      <img class="zs-believed-img" id="zs-believed-img" src="/underflow-study/atlases/you-believed.png" alt="You Believed" />
-    </div>
-    <!-- -100 BZ step 4: sprite texts 2-4 (STAGE_MINUS100_REA.md
-         section 2.7), same noise-dissolve shader canvas as sprite 1,
-         z2 above hands, below lens-blur/fg/god rays. Position/size
-         set from TS layout (REA baseScale x o, anchors top-left /
-         bottom-right / centre). Imgs are WebGL-failure fallbacks. -->
-    <div class="zs-stage1-sprite" id="zs-sprite-college">
-      <canvas class="zs-stage1-sprite-canvas" role="img" aria-label="College would"></canvas>
-      <img class="zs-stage1-sprite-img" id="zs-sprite-college-img" src="/underflow-study/atlases/college-would.png" alt="College would" />
-    </div>
-    <div class="zs-stage1-sprite" id="zs-sprite-land-you">
-      <canvas class="zs-stage1-sprite-canvas" role="img" aria-label="land You"></canvas>
-      <img class="zs-stage1-sprite-img" id="zs-sprite-land-you-img" src="/underflow-study/atlases/land-you.png" alt="land You" />
-    </div>
-    <div class="zs-stage1-sprite" id="zs-sprite-a-job">
-      <canvas class="zs-stage1-sprite-canvas" role="img" aria-label="a JOB"></canvas>
-      <img class="zs-stage1-sprite-img" id="zs-sprite-a-job-img" src="/underflow-study/atlases/a-job.png" alt="a JOB" />
-    </div>
-    <div class="zs-lens-blur" aria-hidden="true"></div>
-    <canvas class="zs-believed-fg" id="zs-believed-fg" aria-hidden="true"></canvas>
-    <canvas class="zs-stage1-godrays" id="zs-stage1-godrays" aria-hidden="true"></canvas>
-    <!-- -100 BZ STEP 7: TAP HOLD boundary (STAGE_MINUS100_REA.md
-         section 4). Appears t=.95, hides t<.90 (REA hysteresis),
-         black pill centre ~170x48 + "and continue scrolling".
-         Hold 3s: ripple + zoom + hands clip .7->1. Complete =
-         boundary end state held; gate1to2 / "But," / -75 are the
-         NEXT segment, not built here. Gate-zoom overlay carries
-         the REA contrast/red-tint grade in DOM form. -->
-    <div class="zs-gate-zoom" id="zs-gate-zoom" aria-hidden="true"></div>
-    <div class="zs-hold-bloom" id="zs-hold-bloom" aria-hidden="true"></div>
-    <div class="zs-hold-red" id="zs-hold-red" aria-hidden="true"></div>
-    <div class="zs-hold-blackout" id="zs-hold-blackout" aria-hidden="true"></div>
-    <!-- JOB/HOLD FIX: Zero next-stage trigger (bundle Tg + CSS):
-         88px white radial-glow circle centred between the hands,
-         progress ring around it, TAP/HOLD label two lines to its
-         RIGHT (left: calc(100% + 22px)) -- not a black pill. -->
-    <!-- gate1to2 "But," sprite (bundle Nv(257.75,558.45,247.06,165.84)
-         baseScale .15 centre, appearAt 1s disappearAt 2s of the hold).
-         PNG decoded offline from texts.ktx2 (Basis ETC1S -> RGBA32,
-         bottom-origin rect + flip, alpha<=2 zeroed, corners alpha 0). -->
-    <div class="zs-taphold" id="zs-taphold" aria-hidden="true">
-      <span class="zs-taphold-stroke" aria-hidden="true"></span>
-      <button class="zs-taphold-btn" id="zs-taphold-btn" type="button" tabindex="-1" aria-label="Tap and hold to continue" aria-pressed="false">
-        <span class="zs-taphold-hit" aria-hidden="true"></span>
-      </button>
-      <svg class="zs-taphold-progress" viewBox="0 0 100 100" aria-hidden="true"><circle id="zs-taphold-fill" cx="50" cy="50" r="46"/></svg>
-      <span class="zs-taphold-label">TAP
-HOLD</span>
-    </div>
-  </section>
-
-  <!-- -75 BZ stage2 (bundle Wb/Kb/Gb + gate1to2 sx): video bg z0 <
-       background2 crossfade z0 < hands+shards+shatter canvas z1 <
-       headline sprite z2 < black radialPull fg z4. Same fixed
-       full-viewport slot as the believed/stage1 section; gate1to2
-       crossfades the two sections (DOM form of shatterPass composite).
-       Headline rect Nv(1092.93,558.45,945.23,371.64) baseScale .4
-       centre, appearAt 0 disappearAt .2 of stage2 t. -->
-  <section class="zs-stage2" id="zs-stage2" aria-hidden="true">
-    <video class="zs-stage2-video" id="zs-stage2-video" muted loop playsinline preload="auto" aria-hidden="true"></video>
-    <img class="zs-stage2-bg2" id="zs-stage2-bg2" src="/underflow-study/textures/stage2_background2.webp" alt="" aria-hidden="true" />
-    <canvas class="zs-stage2-hands" id="zs-stage2-hands" aria-hidden="true"></canvas>
-    <div class="zs-stage1-sprite zs-but-sprite" id="zs-sprite-but">
-      <canvas class="zs-stage1-sprite-canvas" role="img" aria-label="But,"></canvas>
-      <img class="zs-stage1-sprite-img" id="zs-sprite-but-img" src="/underflow-study/atlases/but.png" alt="But," />
-    </div>
-    <div class="zs-stage1-sprite zs-bullshit-sprite" id="zs-sprite-bullshit">
-      <canvas class="zs-stage1-sprite-canvas" role="img" aria-label="Bullshit headline"></canvas>
-      <img class="zs-stage1-sprite-img" id="zs-sprite-bullshit-img" src="/underflow-study/atlases/bullshit.png" alt="" />
-    </div>
-    <div class="zs-gate-zoom zs-stage2-grade" id="zs-stage2-grade" aria-hidden="true"></div>
-  </section>
-
-
-  <!-- -50 BZ stage3: bills burn -> cert shreds -> tunnel. Canvas
-       z1 (bg img/gradient z0), sprites z3 above noise/vignette
-       DOM, TAP HOLD z7, gate3to4 whiteout z8. -->
-  <section class="zs-stage3" id="zs-stage3" aria-hidden="true">
-    <div class="zs-stage3-bg-b" id="zs-stage3-bg-b" aria-hidden="true"></div>
-    <img class="zs-stage3-bg" id="zs-stage3-bg" src="/underflow-study/textures/stage3_background1.webp" alt="" aria-hidden="true" />
-    <canvas class="zs-stage3-canvas" id="zs-stage3-canvas" aria-hidden="true"></canvas>
-    <canvas class="zs-stage3-fx" id="zs-stage3-fx" aria-hidden="true"></canvas>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-university-sells">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-university-sells-img" src="/underflow-study/atlases/university-sells.png" alt="University sells" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-paper">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-paper-img" src="/underflow-study/atlases/paper.png" alt="Paper" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-but-companies">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-but-companies-img" src="/underflow-study/atlases/but-companies.png" alt="but Companies" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-want-someone">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-want-someone-img" src="/underflow-study/atlases/want-someone.png" alt="want Someone" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-who-can-do">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-who-can-do-img" src="/underflow-study/atlases/who-can-do.png" alt="who can do the" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-job">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-job-img" src="/underflow-study/atlases/job.png" alt="Job" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-see-disconnect">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-see-disconnect-img" src="/underflow-study/atlases/see-disconnect.png" alt="see the Disconnect" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-and-thats-why">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-and-thats-why-img" src="/underflow-study/atlases/and-thats-why.png" alt="and that's Why" />
-    </div>
-    <div class="zs-stage1-sprite zs-stage3-sprite" id="zs-sprite3-we-had-to-exist">
-      <img class="zs-stage1-sprite-img" id="zs-sprite3-we-had-to-exist-img" src="/underflow-study/atlases/we-had-to-exist.png" alt="we had to Exist" />
-    </div>
-    <div class="zs-taphold zs-taphold3" id="zs-taphold3" aria-hidden="true">
-      <span class="zs-taphold-stroke" aria-hidden="true"></span>
-      <button class="zs-taphold-btn" id="zs-taphold3-btn" type="button" tabindex="-1" aria-label="Tap and hold to continue" aria-pressed="false">
-        <span class="zs-taphold-hit" aria-hidden="true"></span>
-      </button>
-      <svg class="zs-taphold-progress" viewBox="0 0 100 100" aria-hidden="true"><circle id="zs-taphold3-fill" cx="50" cy="50" r="46"/></svg>
-      <span class="zs-taphold-label">TAP
-HOLD</span>
-    </div>
-    <div class="zs-stage3-whiteout" id="zs-stage3-whiteout" aria-hidden="true"></div>
-  </section>
-
-  <!-- Hover Lens (cursor REA 2026-12-07): Zero's warm color-dodge disc,
-       centred exactly on the cursor with NO lag, dodging bg + text
-       together. The canvas shader computes Zero's dodge factor b;
-       mix-blend-mode: color-dodge applies backdrop/(1-b), the exact
-       fgPass formula. Above the believed sprite, below the whiteout
-       (z 21) and XP pill (z 22), so HUD stays undodged. -->
-  <canvas class="zs-hover-lens" id="zs-hover-lens" aria-hidden="true"></canvas>
-
-  <!-- Custom pixel cursor (cursor REA 2026-12-07): 56px div showing a
-       glyph from cursors_atlas.webp, moved synchronously on
-       pointermove/down/up, hotspot (0,0). Native cursor is hidden
-       scoped to .zs on fine pointers only (see CSS). -->
-  <div class="zs-cursor" id="zs-cursor" aria-hidden="true"></div>
-</div>
-
-<script>
-  import "../scripts/underflow-study.ts";
-</script>
-
-<style>
   .zs { position: relative; background: #06110c; color: #e7e7e7; font-family: "Supply Sans", "Inter", system-ui, sans-serif; }
   /* Loader pre-paint layers sit behind the WebGL canvas (z 0 vs z 1), exactly
      as in Zero's index.html (REA §1.2). */
@@ -348,7 +62,7 @@ HOLD</span>
      #141414e6, border #0000000f, backdrop saturate(120%) blur(14px),
      shadow 0 4px 16px #00000014 + inset 0 1px #fff9. HUD font is
      Google Sans Flex/Code (loaded in index.astro); ruler + SCROLL
-     use the real PP Supply Mono OTF already in the study fonts. */
+     use the real PP Supply Mono OTF already in the pageState fonts. */
   .zs-chrome { position: fixed; inset: 0; z-index: 30; pointer-events: none; visibility: hidden; }
   .zs-chrome.show { visibility: visible; }
   .zs-chrome button, .zs-chrome a, .zs-chrome input { pointer-events: auto; }
@@ -385,40 +99,14 @@ HOLD</span>
   .zs-scroll-prompt-label { line-height: .75; transform: translateY(.07em); }
   .zs-scroll-prompt-dot { width: 9px; height: 9px; border-radius: 50%; background: #2d6a54; flex-shrink: 0; animation: zs-scroll-bob 2s ease-in-out infinite; }
   @keyframes zs-scroll-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
-  /* Bottom bar + beta-note (REA section 11). Collapsed 426x48,
-     bottom 14, dark frosted rgba(0,0,0,.3) blur(5px); expanded
-     email state ~560 wide (visual REA). */
-  .zs-bottom { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-direction: column; align-items: center; opacity: 0; will-change: transform, opacity; }
-  .zs-beta-note { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; margin-bottom: 10px; border-radius: 999px; background: rgba(0,0,0,.3); backdrop-filter: saturate(120%) blur(5px); -webkit-backdrop-filter: saturate(120%) blur(5px); color: #fff; font: 500 13px/1 "Google Sans Flex", "Inter", sans-serif; letter-spacing: -.01em; white-space: nowrap; }
-  .zs-beta-note button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: #0b0b0c; font: inherit; cursor: pointer; transition: transform .2s ease; }
-  .zs-beta-note button:hover { transform: translateY(-1px); }
-  .zs-beta-bar { width: min(426px, calc(100vw - 24px)); height: 48px; padding: 5px; box-sizing: border-box; border-radius: 32px; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,.3); backdrop-filter: saturate(120%) blur(5px); -webkit-backdrop-filter: saturate(120%) blur(5px); transition: width .42s cubic-bezier(.22,1,.36,1); }
-  .zs-beta-bar.expanded { width: min(560px, calc(100vw - 24px)); }
-  .zs-beta-logo { width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; background: #35702b; color: #fff; font: 700 20px/1 "Figtree", "Inter", sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 3px; }
-  .zs-beta { flex: 1; height: 38px; border: 0; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font: 500 16px/1 "Google Sans Flex", "Inter", sans-serif; cursor: pointer; }
-  .zs-beta-form { flex: 1; display: flex; align-items: center; gap: 6px; height: 38px; }
-  .zs-beta-form[hidden] { display: none; }
-  .zs-beta-back { width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 16px; cursor: pointer; }
-  .zs-beta-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: 400 15px/1 "Google Sans Flex", "Inter", sans-serif; }
-  .zs-beta-form input::placeholder { color: rgba(255,255,255,.65); }
-  .zs-beta-form button[type="submit"] { height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 500 15px/1 "Google Sans Flex", "Inter", sans-serif; cursor: pointer; white-space: nowrap; }
-  .zs-menu-btn { width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
-  .zs-menu-lines { width: 16px; height: 2px; background: #141414; border-radius: 2px; box-shadow: 0 -5px 0 #141414, 0 5px 0 #141414; display: block; }
-  .zs-menu { position: absolute; bottom: calc(100% + 10px); right: max(12px, calc(50% - 280px)); display: flex; flex-direction: column; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); border-radius: 14px; padding: 8px; min-width: 160px; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
-  .zs-menu[hidden] { display: none; }
-  .zs-menu button { background: none; border: 0; text-align: left; color: #141414; font: 500 14px/1.4 "Google Sans Flex", "Inter", sans-serif; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
-  .zs-menu button:hover { background: rgba(0,0,0,.06); }
   @media (max-width: 768px) {
     .zs-ruler { display: none; }
     .zs-ruler-mobile { display: flex; }
     /* Mobile HUD swap (REA section 9.2): XP top-left, audio right. */
     .zs-hud-left { left: auto; right: 20px; }
-    .zs-beta { font-size: 15px; }
-    .zs-beta-note { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .zs-scroll-prompt-dot { animation: none; }
-    .zs-beta-bar { transition: none; }
   }
 
   /* PER FLOW blank landing state: a clean pale background, no text, no
@@ -476,9 +164,9 @@ HOLD</span>
      background-size 168x112 (cell 72 -> 56), hotspot (0,0) so the
      glyph top-left sits at the pointer point, z-index 999999 like
      Zero, opacity fades .15s only on first show / pointerleave.
-     State background-positions are set from underflow-study.ts. */
-  .zs-cursor { position: fixed; left: 0; top: 0; z-index: 999999; width: 56px; height: 56px; pointer-events: none; opacity: 0; transition: opacity .15s ease; background-image: url("/underflow-study/ui/cursors_atlas.webp"); background-size: 168px 112px; background-repeat: no-repeat; background-position: 0 0; image-rendering: -webkit-optimize-contrast; will-change: transform; }
-  /* Native cursor off, scoped to the study root only (Zero injects it
+     State background-positions are set from underflow-page.ts. */
+  .zs-cursor { position: fixed; left: 0; top: 0; z-index: 999999; width: 56px; height: 56px; pointer-events: none; opacity: 0; transition: opacity .15s ease; background-image: url("/underflow-page/ui/cursors_atlas.webp"); background-size: 168px 112px; background-repeat: no-repeat; background-position: 0 0; image-rendering: -webkit-optimize-contrast; will-change: transform; }
+  /* Native cursor off, scoped to the pageState root only (Zero injects it
      site-wide; here it must not leak to other pages), fine pointers
      only so touch/coarse devices keep native behaviour. Inline
      style.cursor values (grab/grabbing on the gate canvas) stay
@@ -499,9 +187,11 @@ HOLD</span>
   .zs-believed-canvas { display: block; width: 100%; height: 100%; filter: saturate(1.08); } /* LIGHT FIX: fgPass saturation on text too */
   /* Step 4 sprite texts 2-4: absolute wraps, TS layout sets
      left/top/width/height from the REA resize formula. */
-  .zs-stage1-sprite { position: absolute; z-index: 2; visibility: hidden; pointer-events: none; will-change: transform; }
+  .zs-stage1-sprite { position: absolute; z-index: 6; /* above godrays z5 plus-lighter + lens blur z3 + fg z4: additive rays washed dark text to unreadable mint */ visibility: hidden; pointer-events: none; will-change: transform; }
   .zs-stage1-sprite-canvas { display: block; width: 100%; height: 100%; filter: saturate(1.08); } /* LIGHT FIX: fgPass saturation on text too */
   .zs-stage1-sprite-img { display: none; width: 100%; height: auto; filter: saturate(1.08); }
+  #zs-sprite-college .zs-stage1-sprite-canvas, #zs-sprite-land-you .zs-stage1-sprite-canvas, #zs-sprite-a-job .zs-stage1-sprite-canvas,
+  #zs-sprite-college-img, #zs-sprite-land-you-img, #zs-sprite-a-job-img { filter: none; } /* -100 text: exact mint #96cdb4, no gray/desaturation overlay */
   .zs-believed-img { display: none; width: 100%; height: auto; filter: saturate(1.08); }
   /* fg intro (REA §5 teardown): mint vignette fading in 1s after a 1s
      delay, power2.inOut — the stage-1 foreground slot. */
@@ -587,7 +277,7 @@ HOLD</span>
   .zs-stage3 { position: fixed; inset: 0; z-index: 20; opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse 120% 95% at 50% -10%, rgb(134,163,144) 0%, rgb(68,102,82) 50%, rgb(34,52,42) 100%); /* Zero bg B exact: gradient data o=e/255-1, bright TOP-centre, dark bottom/corners (REA bundle 2026-12-09) */ }
   .zs-stage3.show { visibility: visible; pointer-events: auto; }
   .zs-stage3-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; will-change: opacity, transform; }
-  .zs-stage3-bg-b { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; will-change: opacity, transform, background; background: radial-gradient(ellipse 130% 95% at 50% -10%, rgb(134,163,144) 0%, rgb(68,102,82) 50%, rgb(34,52,42) 100%); } /* Zero bg B sage exact orientation: bright top-centre pool, animated shrink+rise in updateStage3 */
+  .zs-stage3-bg-b { position: absolute; inset: 0; z-index: 1; /* above bg A img (DOM order had B under A, crossfade read flat), canvas z1 later in DOM stays above */ opacity: 0; pointer-events: none; will-change: opacity, transform, background; background: radial-gradient(ellipse 130% 95% at 50% -10%, rgb(134,163,144) 0%, rgb(68,102,82) 50%, rgb(34,52,42) 100%); } /* Zero bg B sage exact orientation: bright top-centre pool, animated shrink+rise in updateStage3 */
   .zs-stage3-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; pointer-events: none; filter: saturate(1.08); }
   .zs-stage3-fx { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; } /* fg radialPull black vignette + per-pixel noise shader (Zero fgPass carry-over), sprites z3 above */
   .zs-stage3-sprite { z-index: 3; }
@@ -595,4 +285,3 @@ HOLD</span>
   .zs-taphold3 { z-index: 7; }
   .zs-stage3-whiteout { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
 
-</style>
