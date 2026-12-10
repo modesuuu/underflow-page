@@ -35,7 +35,6 @@ export const pageState = {
   failed: [] as string[],
   errors: [] as string[],
   ktx2: [] as string[],
-  xp: 0,
   stage: 0,
   gateDone: false,
   progress: 0,
@@ -47,8 +46,8 @@ export const pageState = {
   gateReady: false,
   // Gate-exit state (headless verification reads these).
   blankShown: false,
-  // XP pill state (headless verification reads these).
-  xpShown: false,
+  // SaaS shortcut button state (headless verification reads this).
+  saasButtonShown: false,
   // gate0to1 auto-scroll + "You Believed" state (headless verification
   // reads these). gate0to1 is the scroll progress t (0→1) across the 50vh
   // auto-scroll; believedProgress is the sprite dissolve progress (0→1).
