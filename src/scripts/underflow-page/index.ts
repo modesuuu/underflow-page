@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import gsap from 'gsap';
-import { $, BASE, GATE_BG, GATE_CAM_LOOK, GATE_CAM_POS, GATE_LIGHT, fail, pageState, playAudio } from './shared';
+import { $, BASE, GATE_BG, GATE_CAM_LOOK, GATE_CAM_POS, GATE_LIGHT, fail, pageState, playAudio, reducedMotion } from './shared';
 import { LoaderNumber, makeLoaderGradientTexture } from './loader';
 import { FrostingPass } from './frost';
 import { LoaderHand, findTopVertex } from './hand';
@@ -414,27 +414,28 @@ async function main() {
   // NOTE: the await block that finishes loading lives at the end of main().
   // The render loop already runs (started before phase 1).
 
-  // ---- XP + chrome refs (PER FLOW: no stages, no ScrollTrigger, no
-  // camera flight - the camera stays on the gate framing).
+  // ---- SaaS button + chrome refs (PER FLOW: no stages, no
+  // ScrollTrigger, no camera flight - the camera stays on the gate
+  // framing).
   const chromeEl = document.querySelector<HTMLElement>('.zs-chrome');
-  // Standalone XP pill (this step) — top-right, dummy-styled, hidden
-  // until the text section enters.
-  const xpPillEl = $('#zs-xp-pill');
-  const xpPillValue = $('#zs-xp-pill-value');
+  // Topbar right group: direct shortcut to /landingpage-saas (user
+  // order 2026-12-10, replaces the XP star pill). Real anchor in the
+  // markup; JS only owns its entrance timing.
+  const saasBtnEl = $('#zs-saas-btn');
   // PER FLOW (user correction 2026-12-06): no reward screen in this step,
   // so no reward element. The flow lands on a clean blank state instead.
-  // Step 6: chromeEl is the real -100 chrome (ruler/navbar/bottom
-  // bar/SCROLL), shown by showChrome() on believed enter. The XP
-  // pill (#zs-xp-pill) is the navbar right group; XP is awarded on
-  // believed enter (stage-1 enter, REA section 9) via animateXpTo().
+  // Step 6: chromeEl is the real -100 chrome (ruler/navbar/SCROLL),
+  // shown by showChrome() on believed enter. The SaaS button
+  // (#zs-saas-btn) is the navbar right group, shown on believed
+  // enter via showSaasButton().
   // blank beat removed 2026-12-07 (continuity fix) — element kept in DOM, unused.
 
   // REMOVED 2026-12-06 (fix pass): the dummy text section + orb are gone.
   // In Zero there is no text section between the circle gate and
   // "You Believed" — the flow goes gate -> melt/whiteout -> sprite — so
   // the dummy headline, paragraph and light orb were removed with the
-  // text phase. The XP award moved to the believed enter (see
-  // animateXpTo, called from showBelieved).
+  // text phase. The SaaS shortcut appears on the believed enter
+  // (see showSaasButton, called from showBelieved).
 
   // ---- gate0to1 auto-scroll + "You Believed" entry (this step,
   // REWARD_XP_REA.md §5, §7, §8). Flow: after the gate exits to the blank,
@@ -1590,8 +1591,8 @@ async function main() {
       gsap.set([rulerEl, rulerMobileEl], { autoAlpha: 1 });
     } else {
       // Navbar slide y -28 -> 0, .6s back.out(1.5), stagger .1
-      // (left group; XP pill is the right group, its own fade +
-      // count stagger +0.55s in showBelieved). Bottom bar rises
+      // (left group; SaaS button is the right group, its own fade
+      // stagger +0.55s in showBelieved). Bottom bar rises
       // y 40 -> 0, .35s power2.out (REA waitlist show). Ruler
       // fades .6s delay .5s power2.out (REA verbatim).
       gsap.fromTo(hudLeftEl, { y: -28, autoAlpha: 0 },
@@ -2053,11 +2054,10 @@ async function main() {
     stage1BgFg.hide();
     showStage2Section();
     if (stage2El) stage2El.style.opacity = '1';
-    // Bundle Wb.enter: page theme white (section bg), XP +100
-    // (total 200), ruler -75 active, Hover Lens stays on.
+    // Bundle Wb.enter: page theme white (section bg), ruler -75
+    // active, Hover Lens stays on.
     resetGateSprite(butSprite);
     resetGateSprite(bullshitSprite);
-    animateXpTo(200); // XP +100 stage2 enter (total 200)
     pageState.stage2Intro = 3;
     stage2IntroActive = false;
     pageState.scrollHeld = false;
@@ -2378,7 +2378,6 @@ async function main() {
       l.dataset.ufPreloadSaas = '1';
       document.head.appendChild(l);
     }
-    animateXpTo(300); // XP +100 stage3 enter (total 300)
     updateStage3(0);
     if (!stage3Raf) stage3Raf = requestAnimationFrame(stage3Tick);
   }
@@ -2669,19 +2668,17 @@ async function main() {
     // Step 6: chrome in at stage-1 enter (navbar slide, ruler
     // fade delay .5s, bottom bar rise) -- never during loader/gate.
     showChrome(instant);
-    // XP lands HERE, on stage-1 enter (REA §9.1) — ~4.5s after the circle,
-    // never on the circle itself and never on the (removed) text section.
-    // The pill fades in and counts 0 -> 100 over 2s, power2.out (gold
-    // ripple removed 2026-12-07 on user order) — see animateXpTo().
+    // SaaS shortcut lands HERE, on stage-1 enter with the rest of
+    // the topbar — never during loader/gate.
     if (instant) {
-      animateXpTo(100);
+      showSaasButton(true);
       showHoverLens(true);
     } else {
       // Hover Lens intensity fades in 0.6s power2.out at stage-1
-      // enter (Zero sA()); XP staggers +0.55s into the whiteout
-      // ease-back so nothing pops simultaneously (continuity fix).
+      // enter (Zero sA()); the button staggers +0.55s into the
+      // whiteout ease-back so nothing pops simultaneously.
       showHoverLens(false);
-      gsap.delayedCall(0.55, () => animateXpTo(100));
+      gsap.delayedCall(0.55, () => showSaasButton(false));
     }
     // Scroll HOLD (REA §8): released when the sprite is fully visible OR
     // after 1s — the 1s cap wins in practice (the dissolve needs 4s).
@@ -2785,64 +2782,22 @@ async function main() {
     });
   }
 
-  // ---- XP + audio (pageState assets, local only). AUDIO stays disabled
-  // (AUDIO_ENABLED=false); nothing plays.
-  const xpSfx = new Audio(`${BASE}/audio/fx_xp-topup.mp3`);
-  let ambAudio: HTMLAudioElement | null = null;
-  let audioOn = false;
-  function awardXp(value: number, sfx = true) {
-    if (value <= pageState.xp) return;
-    pageState.xp = value;
-    if (sfx) playAudio(xpSfx);
-  }
-  // XP ANIMATION: count-up 0 -> 100 over 2s, power2.out, ending exactly
-  // at 100 (REA §9.1 — the REA value; the earlier 1s build was wrong).
-  // Zero's browser REA saw the pill counting 96 -> 100 in successive
-  // frames because power2.out decelerates hard at the end, so the count
-  // spends most of the 2s in the 90s — it is a 0 -> 100 count over 2s,
-  // not a 96 -> 100 count. pageState.xp tracks the displayed value during
-  // the count and lands at 100. Awarded on the believed enter (stage-1
-  // enter, REA §9.1), NOT on circle completion. The pill fades in (0.4s,
-  // power2.out) as the count starts; reduced motion shows 100 immediately.
-  // Gold ripple REMOVED 2026-12-07 on user order ("bagian Ripple-nya
-  // hapus aja"): no rings, no border glow, no background flash — pill
-  // fade-in + count-up only.
-  let xpAnimated = false;
-  let xpTween: gsap.core.Tween | null = null;
-  // Generalized for stage2 enter (bundle Cv: +100 per stage, total
-  // 200, count 100 -> 200 over 2s). First call fades the pill in
-  // and counts 0 -> 100 exactly as before; later calls count from
-  // the displayed value. Scrolling back never un-awards (Zero bv
-  // set), so callers only ever raise the target.
-  function animateXpTo(value: number) {
-    if (!xpPillEl || value <= pageState.xp && xpAnimated) return;
-    const first = !xpAnimated;
-    xpAnimated = true;
-    pageState.xpShown = true;
-    xpPillEl.classList.add('show');
-    xpPillEl.setAttribute('aria-hidden', 'false');
-    playAudio(xpSfx);
-    const render = (n: number) => {
-      const v = Math.round(n);
-      if (xpPillValue) xpPillValue.textContent = String(v);
-      pageState.xp = v;
-    };
-    xpTween?.kill();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set(xpPillEl, { autoAlpha: 1 });
-      render(value);
+  // ---- SaaS shortcut entrance. AUDIO stays disabled
+  // (AUDIO_ENABLED=false); nothing plays. The button is a plain
+  // anchor to /landingpage-saas — this only fades it in once, in
+  // the old XP pill slot/timing. Reduced motion shows it at once.
+  let saasBtnShown = false;
+  function showSaasButton(instant: boolean) {
+    if (!saasBtnEl || saasBtnShown) return;
+    saasBtnShown = true;
+    pageState.saasButtonShown = true;
+    saasBtnEl.classList.add('show');
+    if (instant || reducedMotion()) {
+      gsap.set(saasBtnEl, { autoAlpha: 1 });
       return;
     }
-    const counter = { v: first ? 0 : pageState.xp };
-    if (first) {
-      gsap.set(xpPillEl, { autoAlpha: 0 });
-      gsap.to(xpPillEl, { autoAlpha: 1, duration: 0.4, ease: 'power2.out' });
-    }
-    xpTween = gsap.to(counter, {
-      v: value, duration: 2, ease: 'power2.out',
-      onUpdate: () => render(counter.v),
-      onComplete: () => render(value),
-    });
+    gsap.fromTo(saasBtnEl, { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.4, ease: 'power2.out' });
   }
   // Step 6: audio button is visual only in the clone -- AUDIO is
   // disabled on user order, so it stays "Sound off" and clicking

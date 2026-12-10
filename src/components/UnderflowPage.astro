@@ -77,13 +77,11 @@ import "../styles/underflow-page.css";
        no reward. The reward screen is a LATER step, built separately. -->
   <div class="zs-blank" id="zs-blank" aria-hidden="true"></div>
 
-  <!-- XP PILL (this step): standalone, top-right, dummy-styled Figtree.
-       Step 6 integrates it as the navbar right group (top-right
-       desktop, top-left mobile); the count still starts
-       hidden; on the believed enter (stage-1 enter, REA §9.1) it fades in
-       and counts 0 -> 100 over 2s, power2.out. No gold ripple — removed
-       2026-12-07 on user order ("bagian Ripple-nya hapus aja"). -->
-  <div class="zs-xp-pill" id="zs-xp-pill" aria-hidden="true"><img src="/underflow-page/ui/xp.webp" alt="XP" width="16" height="16" /><span id="zs-xp-pill-value">0</span><span class="zs-xp-label">XP</span></div>
+  <!-- SaaS shortcut (user order 2026-12-10): replaces the XP star pill
+       in the topbar right group (top-left on mobile, same slot/timing).
+       Real anchor, direct to /landingpage-saas, no JS navigation needed.
+       Hidden until believed enter via showSaasButton(). -->
+  <a class="zs-saas-btn" id="zs-saas-btn" href="/landingpage-saas">Start free<span aria-hidden="true">↗</span></a>
 
   <!-- Whiteout overlay (gate0to1 scrub, REA §5): the bg crossfade (0→67%)
        and the whiteout (t=.83→1) are mirrored here in DOM, on top of the
@@ -109,7 +107,7 @@ import "../styles/underflow-page.css";
          parallax, STAGE_MINUS100_REA.md section 2.5) under the
          step 2 hands. Layering inside the section: bg z0 < hands
          z1 < sprite wrap z2 < lens-blur z3 < fg vignette z4 <
-         god rays z5 < Hover Lens z20 (fixed) < XP pill z22.
+         god rays z5 < Hover Lens z20 (fixed) < SaaS button z30.
          Text over 3D like Zero's textPass; fg over text like
          Zero's fgPass over tDiffuse; HUD stays above all of it. -->
     <canvas class="zs-stage1-bg" id="zs-stage1-bg" aria-hidden="true"></canvas>
@@ -246,7 +244,7 @@ HOLD</span>
        together. The canvas shader computes Zero's dodge factor b;
        mix-blend-mode: color-dodge applies backdrop/(1-b), the exact
        fgPass formula. Above the believed sprite, below the whiteout
-       (z 21) and XP pill (z 22), so HUD stays undodged. -->
+       (z 21) and SaaS button (z 30), so HUD stays undodged. -->
   <canvas class="zs-hover-lens" id="zs-hover-lens" aria-hidden="true"></canvas>
 
   <!-- Custom pixel cursor (cursor REA 2026-12-07): 56px div showing a

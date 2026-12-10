@@ -102,7 +102,7 @@
   @media (max-width: 768px) {
     .zs-ruler { display: none; }
     .zs-ruler-mobile { display: flex; }
-    /* Mobile HUD swap (REA section 9.2): XP top-left, audio right. */
+    /* Mobile HUD swap: SaaS button top-left, audio right. */
     .zs-hud-left { left: auto; right: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -119,20 +119,22 @@
      gone — .zs-text, .zs-orb, .zs-text-inner, .zs-text-title and
      .zs-text-body were deleted with them. In Zero there is no text
      section between the gate and "You Believed". */
-  /* XP PILL (this step): dummy styling only — plain pill, Figtree, dark
-     green ink on frosted white, top-right. Opacity is owned by GSAP
-     (autoAlpha) in animateXpTo(); the .show class only flips visibility. */
-  .zs-xp-pill { position: fixed; top: 16px; right: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.45); border: 1px solid rgba(0,0,0,.06); border-radius: 999px; padding: 11px 16px; color: rgba(20,20,20,.9); font: 500 16px/1 "Google Sans Flex", "Google Sans Code", sans-serif; backdrop-filter: saturate(120%) blur(14px); -webkit-backdrop-filter: saturate(120%) blur(14px); box-shadow: 0 4px 16px rgba(0,0,0,.08), inset 0 1px rgba(255,255,255,.6); opacity: 0; visibility: hidden; pointer-events: none; }
-  .zs-xp-label { opacity: .6; }
-  @media (max-width: 768px) { .zs-xp-pill { right: auto; left: 20px; } }
-  .zs-xp-pill.show { visibility: visible; }
-  /* Gold XP ripple REMOVED 2026-12-07 on user order: the REA border
-     glow, the background flash and the two expanding rings are all
-     gone. The pill + count-up stay clean. */
+  /* SaaS shortcut button: replaces the XP star pill in the same topbar
+     slot. Green base + medium-green hover match /landingpage-saas CTAs.
+     Opacity/visibility owned by GSAP (autoAlpha) in showSaasButton();
+     pointer events only once shown, so the hidden anchor never eats
+     gate/scroll input. */
+  .zs-saas-btn { position: fixed; top: 16px; right: 20px; z-index: 30; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; box-sizing: border-box; background: #17bd80; border: 1px solid rgba(6,40,26,.12); border-radius: 999px; padding: 11px 18px; color: #06281a; font: 600 15px/1 "Google Sans Flex", "Google Sans Code", sans-serif; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.35); opacity: 0; visibility: hidden; pointer-events: none; transition: background-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+  .zs-saas-btn.show { visibility: visible; pointer-events: auto; }
+  .zs-saas-btn:hover { background: #147a45; color: #fff; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(20,122,69,.32), inset 0 1px rgba(255,255,255,.22); }
+  .zs-saas-btn:active { transform: translateY(0); }
+  .zs-saas-btn:focus-visible { outline: 2px solid #147a45; outline-offset: 3px; }
+  @media (max-width: 768px) { .zs-saas-btn { right: auto; left: 16px; padding: 10px 14px; font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .zs-saas-btn { transition: none; } .zs-saas-btn:hover { transform: none; } }
 
   /* gate0to1 whiteout mirror (REA §5): plain white, opacity driven by the
-     scrub (bg crossfade 0→67%, whiteout t=.83→1). Below the XP pill (z 22)
-     so the pill stays readable through the whiteout, above the text
+     scrub (bg crossfade 0→67%, whiteout t=.83→1). Below the SaaS button (z 30)
+     so the button stays readable through the whiteout, above the text
      section (z 19) so it whites the whole screen. */
   .zs-whiteout { position: fixed; inset: 0; z-index: 21; background: #ffffff; opacity: 0; visibility: hidden; pointer-events: none; }
   .zs-whiteout.show { visibility: visible; }
