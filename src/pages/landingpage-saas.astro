@@ -1,0 +1,1083 @@
+---
+// /landingpage-saas — Tansy-pattern body adapted for Underflow
+// (REA doc: rea-jiro-tansy-desktop.md §9). Reached from the tunnel
+// TAP HOLD whiteout on / ; also opens standalone.
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=u1" />
+    <link rel="icon" type="image/png" sizes="591x591" href="/favicon.png?v=u1" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=u1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Underflow — find your people, build together. One place for student teams: collaborations, applications, circles, tasks." />
+    <title>Underflow — Find your people. Build together.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #0e1512; --grey: #6d7a72; --forest: #1e5128; --green: #17bd80;
+        --lime: #d8e9a8; --lime-soft: #eef5da; --cream: #f7f8f2; --line: #e3e8dc;
+        --card: #ffffff; --radius: 16px;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      #smooth-wrapper { overflow: hidden; }
+      body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+      /* White fade-in when arriving through the tunnel whiteout. */
+      #white-in { position: fixed; inset: 0; background: #fff; z-index: 200; pointer-events: none; opacity: 0; }
+      #white-in.on { opacity: 1; transition: opacity 1.1s ease .05s; }
+      #white-in.on.go { opacity: 0; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+      section { padding: 128px 0; }
+      .alt { background: var(--cream); }
+      h1, h2, h3, h4 { font-family: "Inter Tight", "Inter", sans-serif; }
+      h1, h2 { font-weight: 400; letter-spacing: -0.03em; line-height: 1.08; }
+      h2 { font-size: clamp(34px, 4.2vw, 54px); max-width: 760px; }
+      h2 .dim, h1 .dim { color: #9db3a4; }
+      .lede { color: var(--grey); font-size: 19px; line-height: 1.6; max-width: 620px; margin-top: 20px; }
+      .eyebrow { font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 400; letter-spacing: .88px; text-transform: uppercase; color: var(--forest); margin-bottom: 18px; }
+      .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: #06281a; border: 0; border-radius: 8px; padding: 14px 26px; font: 500 16px "Inter Tight", "Inter", sans-serif; cursor: pointer; text-decoration: none; transition: transform .18s ease, background .18s ease, color .18s ease; }
+      .btn:hover { background: #147a45 !important; color: #fff !important; transform: translateY(-1px); }
+      .btn.green { background: var(--green); color: #06281a; }
+      .btn.green:hover { background: #147a45 !important; color: #fff !important; }
+      .btn.ghost:hover { background: #147a45 !important; color: #fff !important; }
+      .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+      /* nav: fixed, transparent over the hero, blurred once scrolled.
+         Hero top padding (168px) already clears the 76px bar, so
+         switching absolute -> fixed keeps the hero spacing as-is. */
+      nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        background: rgba(255,255,255,0);
+        -webkit-backdrop-filter: blur(0px) saturate(1);
+        backdrop-filter: blur(0px) saturate(1);
+        border-bottom: 1px solid rgba(227,232,220,0);
+        transition: background .35s ease, border-color .35s ease,
+          -webkit-backdrop-filter .35s ease, backdrop-filter .35s ease,
+          box-shadow .35s ease;
+        animation: nav-in .8s cubic-bezier(.22,1,.36,1) .1s both; }
+      @keyframes nav-in {
+        from { opacity: 0; transform: translateY(-18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      nav.scrolled { background: rgba(255,255,255,.78);
+        -webkit-backdrop-filter: blur(16px) saturate(1.5);
+        backdrop-filter: blur(16px) saturate(1.5);
+        border-bottom-color: rgba(227,232,220,.9);
+        box-shadow: 0 12px 32px rgba(20,50,30,.08); }
+      section[id] { scroll-margin-top: 92px; }
+      nav .wrap { display: flex; align-items: center; gap: 36px; height: 76px; }
+      .logo { display: flex; align-items: center; gap: 10px; font: 600 21px "Inter Tight", "Inter", sans-serif; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+      .logo img { width: 36px; height: 36px; object-fit: contain; display: block; }
+      nav .logo { gap: 0; }
+      nav .logo img { margin-right: -5px; }
+      footer .logo img { width: 42px; height: 42px; background: #fff; border-radius: 11px; padding: 4px; box-sizing: border-box; }
+      nav .links { display: flex; gap: 28px; margin-left: auto; }
+      nav .links a { color: #3c4a41; text-decoration: none; font-family: "Inter Tight", "Inter", sans-serif; font-weight: 500; font-size: 15.5px; }
+      nav .links a:hover { color: var(--forest); }
+      nav .btn { padding: 10px 20px; font-size: 15px; }
+      /* hero, Tansy layout: asymmetric two columns, H1 left two-tone,
+         subhead + CTAs right aligned with the middle of the H1,
+         mockup band below spanning the container. */
+      .hero { padding: 168px 0 0; text-align: left; }
+      .hero-top { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr); gap: 72px; align-items: center; }
+      .hero h1 { font-size: clamp(38px, 4.4vw, 60px); max-width: 640px; }
+      .hero h1 .dim { color: var(--green); }
+      .hero-side { max-width: 540px; justify-self: end; }
+      .hero .lede { margin: 0; max-width: none; }
+      .hero .cta { margin-top: 32px; display: flex; gap: 14px; justify-content: flex-start; flex-wrap: wrap; }
+      .hero .btn.ghost { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line), 0 6px 18px rgba(20,50,30,.08); }
+      .hero .btn.ghost:hover { background: #147a45 !important; color: #fff !important; }
+      .btn kbd { font-family: "Geist Mono", monospace; font-size: 12px; line-height: 1; background: rgba(6,40,26,.16); border-radius: 5px; padding: 4px 6px; }
+      .btn:hover kbd { background: rgba(255,255,255,.18); }
+      .hero .note { margin-top: 16px; color: var(--grey); font-size: 14.5px; }
+      .band { margin-top: 72px; background: url("/tansy/band-alpine.webp") center 62% / cover no-repeat, var(--lime); border-radius: 28px 28px 0 0; padding: 56px 40px 0; overflow: hidden; position: relative; }
+      .band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 38%); pointer-events: none; }
+      /* mockup / vignette chrome */
+      .mock { background: var(--card); color: var(--ink); border-radius: var(--radius); box-shadow: 0 30px 70px rgba(20,50,30,.22), 0 2px 8px rgba(20,50,30,.12); text-align: left; overflow: hidden; position: relative; z-index: 1; }
+      .mock .bar { display: flex; align-items: center; gap: 7px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+      .mock .bar i { width: 11px; height: 11px; border-radius: 50%; background: #dfe6d8; }
+      .mock .bar span { margin-left: 10px; color: var(--grey); font-family: "Geist Mono", monospace; font-size: 12px; font-weight: 400; letter-spacing: .84px; }
+      .mock .body { padding: 26px; }
+      .hero .mock { max-width: none; margin: 0 auto; border-radius: var(--radius) var(--radius) 0 0; }
+      .collab-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+      .collab-head h3 { font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; }
+      .collab-head p { color: var(--grey); margin-top: 5px; font-size: 15px; line-height: 1.45; max-width: 480px; }
+      .pill { font-family: "Geist Mono", monospace; font-size: 12px; font-weight: 400; letter-spacing: .84px; padding: 5px 11px; border-radius: 999px; background: var(--lime-soft); color: var(--forest); white-space: nowrap; }
+      .pill.open { background: #dcf5e9; color: #0a6b45; }
+      .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+      .tag { font-family: "Inter Tight", "Inter", sans-serif; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); color: #3c4a41; }
+      .seats { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+      .avatars { display: flex; }
+      .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: "Inter Tight", "Inter", sans-serif; font-weight: 600; font-size: 14px; border: 2.5px solid #fff; margin-left: -9px; overflow: hidden; flex: none; background: #e8efe9; }
+      .av img, .gp-av img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; }
+      .av:first-child { margin-left: 0; }
+      .av.empty { background: #fff; color: #b9c6bb; border: 2px dashed #cfdccf; }
+      .seats .count { font-family: "Geist Mono", monospace; font-weight: 500; font-size: 14px; }
+      .seats .sub { color: var(--grey); font-size: 13.5px; }
+      .toast { margin-top: 18px; display: flex; align-items: center; gap: 12px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; font-size: 14.5px; opacity: 0; transform: translateY(8px); }
+      .toast b { color: var(--forest); }
+      .toast .check { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+      /* social proof */
+      .proof { padding: 64px 0 8px; text-align: center; }
+      .proof p { color: var(--grey); font-family: "Geist Mono", monospace; font-weight: 400; font-size: 11px; letter-spacing: .88px; text-transform: uppercase; }
+      .proof .row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+      .proof .chip { padding: 11px 20px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); font-family: "Inter Tight", "Inter", sans-serif; font-weight: 500; color: #3c4a41; background: #fff; }
+      /* steps, Tansy layout: intro dua kolom, kartu 01 lebar + 02, lalu 03 full width */
+      .how-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 48px; max-width: 980px; }
+      .how-intro p { border-left: 2px solid var(--line); padding-left: 20px; color: var(--grey); font-size: 16px; line-height: 1.55; }
+      .how-intro p.answer { border-left-color: var(--green); color: var(--ink); }
+      .steps { display: grid; grid-template-columns: 1.38fr 1fr; gap: 16px; margin-top: 64px; }
+      .step { background: #eef6e9; border-radius: var(--radius); padding: 48px; overflow: hidden; position: relative; }
+      .step .num { font: 400 13px "Geist Mono", monospace; color: #0a6b45; letter-spacing: .84px; }
+      .step h3 { font-size: 24px; font-weight: 400; line-height: 1.5; margin: 16px 0 8px; letter-spacing: -0.02em; }
+      .step p { color: var(--grey); line-height: 1.55; font-size: 15.5px; max-width: 460px; }
+      .step.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 40px; align-items: center; padding: 56px 48px; }
+      .orbit { position: relative; height: 300px; margin-top: 36px; }
+      .orbit .hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 96px; height: 96px; background: #fff; border-radius: 28px; box-shadow: 0 10px 28px rgba(20,50,30,.14); display: grid; place-items: center; z-index: 2; }
+      .orbit .hub img { width: 78px; height: 78px; display: block; object-fit: contain; }
+      .orbit .orbit-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .orbit .orbit-lines path { fill: none; stroke: #9fd8b4; stroke-width: 1.5; stroke-dasharray: 5 6; animation: dashmove 2.8s linear infinite; }
+      @keyframes dashmove { to { stroke-dashoffset: -44; } }
+      .orbit .tool { position: absolute; display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 9px 16px 9px 13px; font: 500 14px "Inter Tight", sans-serif; box-shadow: 0 6px 18px rgba(20,50,30,.12); z-index: 2; white-space: nowrap; }
+      .orbit .tool .app-ico { width: 20px; height: 20px; flex: none; display: block; }
+      .diff-card { background: #fff; border-radius: 16px; padding: 28px; margin-top: 40px; box-shadow: 0 2px 6px rgba(90,40,50,.06), 0 24px 60px rgba(90,40,50,.22), 0 48px 90px rgba(20,50,30,.14); position: relative; z-index: 2; }
+      .diff-card .tag { display: inline-block; background: #fde8e9; color: #c22f3d; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 500; }
+      .diff-card h4 { font-size: 17px; font-weight: 600; margin: 14px 0 12px; letter-spacing: -0.01em; }
+      .diff-card .minus { background: #fdf0f0; color: #c22f3d; font-family: "Geist Mono", monospace; font-size: 13.5px; padding: 10px 14px; border-radius: 8px 8px 0 0; }
+      .diff-card .plus { background: #e6f7ec; color: #0a6b45; font-family: "Geist Mono", monospace; font-size: 13.5px; padding: 10px 14px; border-radius: 0 0 8px 8px; }
+      .diff-card .note { color: var(--grey); font-size: 14px; line-height: 1.5; margin: 14px 0 18px; }
+      .diff-card .actions { display: flex; gap: 10px; }
+      .diff-card .approve { flex: 1; background: var(--green); color: #06281a; border: 0; border-radius: 999px; padding: 13px; font: 500 14.5px "Inter Tight", sans-serif; cursor: pointer; transition: background .18s ease, color .18s ease; }
+      .diff-card .approve:hover, .diff-card .review:hover { background: #147a45 !important; color: #fff !important; }
+      .diff-card .review { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 13px 22px; font: 500 14.5px "Inter Tight", sans-serif; cursor: pointer; transition: background .18s ease, color .18s ease; }
+      .step .band { position: absolute; left: -2%; right: -2%; bottom: 0; height: 72%; margin: 0; border-radius: 0; background: url("/tansy/card-blossom.webp") center 68% / cover no-repeat; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 18%, black 42%, black 84%, rgba(0,0,0,.55) 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 18%, black 42%, black 84%, rgba(0,0,0,.55) 100%); }
+      .step .band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, #eef6e9 0%, rgba(238,246,233,.55) 16%, rgba(238,246,233,0) 42%, rgba(238,246,233,0) 84%, rgba(238,246,233,.38) 100%); }
+      .step .num, .step h3, .step p { position: relative; z-index: 2; }
+      .pr-card { background: #fff; border-radius: 16px; padding: 26px 28px; box-shadow: 0 14px 36px rgba(20,50,30,.12); }
+      .pr-card .meta { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--grey); letter-spacing: .5px; margin-top: 6px; }
+      .pr-card h4 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+      .pr-card .merged { float: right; background: var(--green); color: #06281a; border-radius: 999px; padding: 4px 13px; font-size: 12.5px; font-weight: 600; }
+      .pr-card .reading { background: var(--cream); border-radius: 10px; padding: 13px 16px; margin-top: 18px; font-size: 14px; color: var(--grey); }
+      .step .greenband { height: 100%; min-height: 260px; border-radius: 16px; background: url("/tansy/card-cosmos.webp") center 62% / cover no-repeat; position: relative; overflow: hidden; display: grid; align-items: end; padding: 20px; }
+      .step .greenband::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(238,246,233,.85) 0%, rgba(238,246,233,0) 22%), linear-gradient(to top, rgba(238,246,233,.55) 0%, rgba(238,246,233,0) 34%), linear-gradient(to bottom, rgba(238,246,233,.35) 0%, rgba(238,246,233,0) 26%); pointer-events: none; }
+      .glass-planner { position: relative; z-index: 2; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35); border: 1px solid rgba(255,255,255,.75); border-radius: 16px; padding: 18px 20px 16px; box-shadow: 0 18px 44px rgba(90,40,50,.20), 0 4px 14px rgba(20,50,30,.10); }
+      .glass-planner .gp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .glass-planner .gp-title { font: 600 15px "Inter Tight", "Inter", sans-serif; letter-spacing: -0.01em; color: var(--ink); }
+      .glass-planner .gp-meta { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .6px; color: #5d6b62; margin-top: 2px; }
+      .glass-planner .gp-pct { font: 600 15px "Inter Tight", "Inter", sans-serif; color: #0a6b45; white-space: nowrap; }
+      .glass-planner .gp-bar { height: 7px; border-radius: 999px; background: rgba(30,81,40,.14); margin: 13px 0 12px; overflow: hidden; }
+      .glass-planner .gp-bar i { display: block; height: 100%; width: 78%; border-radius: 999px; background: linear-gradient(to right, #17bd80, #1e5128); }
+      .glass-planner .gp-tasks { list-style: none; display: grid; gap: 8px; }
+      .glass-planner .gp-tasks li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink); }
+      .glass-planner .gp-check { width: 18px; height: 18px; flex: none; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--green); transition: background .3s ease, color .3s ease, box-shadow .3s ease; }
+      .glass-planner .gp-check.doing, .glass-planner .gp-check.pending { background: rgba(255,255,255,.65); color: #0a6b45; box-shadow: inset 0 0 0 1.5px rgba(10,107,69,.45); }
+      .glass-planner .gp-label { transition: color .3s ease; }
+      .glass-planner .gp-tasks .done { color: #7b877f; text-decoration: line-through; text-decoration-color: rgba(23,189,128,.65); }
+      .glass-planner .gp-who { margin-left: auto; font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .5px; color: #7b877f; white-space: nowrap; }
+      .glass-planner .gp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(30,81,40,.12); }
+      .glass-planner .gp-avatars { display: flex; }
+      .glass-planner .gp-av { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 600 11px "Inter Tight", "Inter", sans-serif; border: 2px solid rgba(255,255,255,.9); margin-left: -7px; position: relative; transition: filter .35s ease, opacity .35s ease; overflow: hidden; flex: none; background: #e8efe9; }
+      .glass-planner .gp-av.off { filter: grayscale(1); opacity: .4; }
+      .glass-planner .gp-av:first-child { margin-left: 0; }
+      .glass-planner .gp-members { font-size: 12.5px; color: #5d6b62; }
+      .glass-planner .gp-members b { color: var(--ink); font-weight: 600; }
+      @media (max-width: 900px) { .steps, .how-intro { grid-template-columns: 1fr; } .step.wide { grid-template-columns: 1fr; } .step { padding: 32px; } }
+      /* rotating features */
+      .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 72px; align-items: center; margin-top: 8px; }
+      .feat-list { list-style: none; margin-top: 36px; display: grid; gap: 6px; }
+      .feat-list li { padding: 16px 18px; border-radius: 12px; cursor: pointer; position: relative; overflow: hidden; transition: background .45s ease, box-shadow .45s ease; }
+      .feat-list li.active { background: #fff; box-shadow: 0 8px 28px rgba(20,50,30,.08); }
+      .feat-list h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
+      .feat-list p { color: var(--grey); font-size: 14.5px; line-height: 1.5; margin-top: 0; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(-4px); transition: max-height .5s cubic-bezier(.22,1,.36,1), opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1), margin-top .5s cubic-bezier(.22,1,.36,1); }
+      .feat-list li.active p { max-height: 90px; opacity: 1; margin-top: 4px; transform: translateY(0); }
+      .well { background: url("/tansy/panel-meadow.webp") center 58% / cover no-repeat, var(--lime-soft); border-radius: 24px; padding: 28px; height: 500px; position: relative; overflow: hidden; }
+      .well .mock { box-shadow: 0 18px 44px rgba(20,50,30,.16); height: 100%; width: 100%; display: flex; flex-direction: column; }
+      .well .mock .body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: stretch; padding: 22px 24px; }
+      .panel { position: absolute; inset: 28px; opacity: 0; visibility: hidden; pointer-events: none; will-change: opacity, transform; }
+      .panel.active { opacity: 1; visibility: visible; pointer-events: auto; }
+      /* every feature mockup fills the well: rows, lanes and cards stretch edge to edge */
+      #p-apps .vrow, #p-feed .vrow { flex: 1; min-height: 0; padding: 10px 0; }
+      #p-circle .body { justify-content: flex-start; overflow: visible; padding: 18px 22px; gap: 7px; }
+      #p-circle .zone-label { flex: 0 0 auto; flex-shrink: 0; margin: 1px 0 0; font-size: 11px; line-height: 1.3; }
+      #p-circle .zone-label:first-child { margin-top: 0; }
+      #p-circle .msg { flex: 0 0 auto; flex-shrink: 0; height: auto; width: fit-content; max-width: 82%; align-self: flex-start; box-sizing: border-box; padding: 12px 16px; margin-top: 0; border-radius: 16px; font-size: 14px; line-height: 1.45; display: block; overflow: visible; }
+      #p-circle .msg.them { border-bottom-left-radius: 5px; }
+      #p-circle .msg.me { align-self: flex-end; margin-left: auto; border-bottom-right-radius: 5px; }
+      #p-circle .msg .who { display: block; flex: none; font-size: 11px; line-height: 1.3; margin: 0 0 3px; }
+      #p-circle .msg .msg-text { display: block; }
+      #p-circle #circle-typing { min-width: min(320px, 82%); }
+      #p-circle #circle-typing .msg-text { min-height: 1.45em; }
+      #p-circle .composer { flex: 0 0 auto; flex-shrink: 0; margin-top: auto; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; color: var(--grey); font-size: 13.5px; background: #fff; }
+      #p-circle .composer .send { margin-left: auto; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--green); color: #06281a; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+      #p-planner .board { flex: 1; min-height: 0; }
+      #p-planner .lane { min-height: 0; height: 100%; display: flex; flex-direction: column; }
+      #p-planner .task { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; margin-bottom: 10px; }
+      #p-planner .task:last-child { margin-bottom: 0; }
+      #p-ai .vrow { flex: none; }
+      #p-ai .verdict { flex: 1; min-height: 0; align-items: center; margin-top: 12px; }
+      #p-ai .ai-stats { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+      #p-ai .ai-stats div { background: var(--cream); border-radius: 12px; padding: 14px 16px; }
+      #p-ai .ai-stats b { display: block; font: 500 20px "Inter Tight", "Inter", sans-serif; letter-spacing: -0.02em; }
+      #p-ai .ai-stats span { color: var(--grey); font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; }
+      @media (max-width: 900px) { .well { height: 540px; padding: 20px; } .panel { inset: 20px; } .well .mock .body { padding: 18px; } #p-planner .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #p-planner .lane { min-width: 0; padding: 10px; } #p-planner .task { font-size: 12px; padding: 9px; overflow-wrap: anywhere; } #p-ai .ai-stats { gap: 8px; } #p-ai .ai-stats div { padding: 12px; } #p-circle .body { padding: 14px 18px; } #p-circle .msg { padding: 10px 14px; font-size: 13.5px; line-height: 1.42; } #p-circle .msg .who { font-size: 10.5px; } #p-circle .composer { padding: 8px 14px; } #p-circle .composer .send { width: 26px; height: 26px; } }
+      /* generic vignette rows */
+      .vrow { display: flex; align-items: center; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+      .vrow:last-child { border-bottom: 0; }
+      .vrow .grow { flex: 1; min-width: 0; }
+      .vrow .name { font-family: "Inter Tight", "Inter", sans-serif; font-weight: 600; color: var(--ink); }
+      .vrow .meta { color: var(--grey); font-family: "Geist Mono", monospace; font-size: 11.5px; letter-spacing: .5px; margin-top: 2px; }
+      .mini-btn { border: 0; border-radius: 7px; padding: 8px 15px; font: 500 13.5px "Inter Tight", "Inter", sans-serif; cursor: pointer; background: var(--green); color: #06281a; transition: background .18s ease, color .18s ease; }
+      .mini-btn:hover, .mini-btn.ghost:hover { background: #147a45 !important; color: #fff !important; }
+      .mini-btn.ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--grey); }
+      .status { font-family: "Geist Mono", monospace; font-size: 11.5px; font-weight: 400; letter-spacing: .84px; padding: 5px 11px; border-radius: 999px; }
+      .status.ok { background: #dcf5e9; color: #0a6b45; }
+      .status.wait { background: #fdf3d8; color: #8a6d1a; }
+      .status.no { background: #f3f4f1; color: #9aa79d; }
+      .msg { max-width: 82%; padding: 11px 15px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; margin-top: 10px; }
+      .msg.them { background: var(--cream); border-bottom-left-radius: 5px; }
+      .msg.me { background: var(--forest); color: #fff; margin-left: auto; border-bottom-right-radius: 5px; }
+      .msg .who { font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 400; letter-spacing: .84px; color: var(--forest); margin-bottom: 3px; }
+      .msg.me .who { color: var(--lime); }
+      .zone-label { font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 400; letter-spacing: .88px; text-transform: uppercase; color: var(--grey); margin: 16px 0 4px; }
+      .zone-label:first-child { margin-top: 0; }
+      .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .lane { background: var(--cream); border-radius: 12px; padding: 14px; min-height: 210px; }
+      .lane h4 { font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 400; letter-spacing: .88px; text-transform: uppercase; color: var(--grey); margin-bottom: 12px; }
+      .task { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-family: "Inter Tight", "Inter", sans-serif; font-size: 13.5px; font-weight: 500; margin-bottom: 9px; box-shadow: 0 2px 6px rgba(20,50,30,.05); }
+      .task .meta { color: var(--grey); font-family: "Geist Mono", monospace; font-weight: 400; font-size: 11px; letter-spacing: .5px; margin-top: 3px; }
+      .task.done { color: #9aa79d; text-decoration: line-through; }
+      .verdict { display: flex; gap: 12px; align-items: flex-start; background: var(--cream); border-radius: 12px; padding: 15px 17px; margin-top: 14px; font-size: 14.5px; line-height: 1.5; }
+      .verdict .shield { width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--forest); color: var(--lime); display: grid; place-items: center; font-size: 15px; }
+      /* two panels */
+      .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
+      .duo .card { border-radius: 24px; padding: 44px; }
+      .duo .card.dark { background: var(--forest); color: #fff; }
+      .duo .card.light { background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.55) 55%, rgba(255,255,255,.25)), url("/tansy/card-sky.webp") center 70% / cover no-repeat; }
+      .duo h3 { font: 400 30px "Inter Tight", "Inter", sans-serif; letter-spacing: -0.03em; line-height: 1.12; }
+      .duo p { margin-top: 14px; line-height: 1.6; font-size: 16px; opacity: .82; }
+      .duo .mock { margin-top: 32px; }
+      /* manifesto */
+      .manifesto { max-width: 880px; margin: 0 auto; text-align: center; }
+      .manifesto p.big { font: 400 clamp(30px, 3.8vw, 50px)/1.08 "Inter Tight", "Inter", sans-serif; letter-spacing: -0.03em; }
+      .manifesto p.big .dim { color: #9db3a4; }
+      .manifesto p.big em { font-family: "Inter Tight", "Inter", sans-serif; font-style: italic; color: var(--forest); }
+      .manifesto-word { display: inline-block; will-change: opacity, transform; }
+      /* bento */
+      .bento { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 16px; margin-top: 56px; }
+      .tile { background: var(--lime-soft); border-radius: var(--radius); padding: 28px; min-height: 216px; height: 100%; display: flex; flex-direction: column; }
+      .tile h3 { font-size: 17px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; margin-top: auto; padding-top: 40px; }
+      .tile p { color: #55665a; font-size: 14px; line-height: 1.55; margin-top: 7px; max-width: 42ch; }
+      .tile .icon { width: 44px; height: 44px; flex: none; border-radius: 12px; background: #fff; color: var(--forest); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(20,50,30,.1); }
+      .tile .icon svg { width: 21px; height: 21px; display: block; }
+      /* 8 tools */
+      .tools-stage { margin-top: 64px; background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.72)), url("/tansy/panel-clouds.webp") center 55% / cover no-repeat; border: 1px solid var(--line); border-radius: 24px; padding: 56px 40px; text-align: center; overflow: hidden; }
+      .tool-chips { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 52px; }
+      .tool-chip { display: inline-flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 11px 19px; font-family: "Inter Tight", "Inter", sans-serif; font-weight: 500; font-size: 15px; box-shadow: 0 6px 18px rgba(20,50,30,.07); }
+      .tool-chip img { width: 20px; height: 20px; flex: none; display: block; }
+      .tools-arrow { font-size: 26px; color: var(--green); margin: 26px 0; }
+      .one-card { max-width: 520px; margin: 0 auto; }
+      /* free card */
+      .free { background: var(--ink); color: #fff; border-radius: 28px; padding: 64px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; margin-top: 8px; }
+      .free h2 { color: #fff; }
+      .free .lede { color: #a9bcb0; }
+      .free ul { list-style: none; display: grid; gap: 15px; align-content: center; font-size: 16.5px; }
+      .free li { display: flex; gap: 12px; align-items: center; }
+      .free li::before { content: "✓"; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--green); color: #06281a; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+      /* faq */
+      .faq { max-width: 820px; margin: 56px auto 0; }
+      .faq-item { border-bottom: 1px solid var(--line); }
+      .faq-item button { width: 100%; background: none; border: 0; text-align: left; padding: 26px 4px; font: 500 19px "Inter Tight", "Inter", sans-serif; letter-spacing: -0.015em; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; color: var(--ink); }
+      .faq-item .plus { color: var(--green); font-size: 24px; line-height: 1; transition: transform .3s ease; }
+      .faq-item.open .plus { transform: rotate(45deg); }
+      .faq-item .ans { max-height: 0; overflow: hidden; transition: max-height .45s ease; }
+      .faq-item .ans p { padding: 0 4px 28px; color: var(--grey); line-height: 1.65; font-size: 16px; max-width: 700px; }
+      /* cta + footer */
+      /* valley painting melts into the cream FAQ section above:
+         masked image layer fades in from transparent, cream haze
+         overlay matches the section above at the top edge, so
+         there is no hard horizontal line where the image starts. */
+      /* footer margin-top:-2px overlaps the seam by 2px (the -1px bottom
+         margin alone would collapse with it): ScrollSmoother moves
+         #smooth-content on fractional
+         pixels, and a butt joint between the valley photo and the dark
+         footer blinked a 1px cream line while the smooth scroll settled.
+         translateZ(0) pins both sections to their own composited layer so
+         the masked photo layer and footer rasterize on whole pixels. */
+      .final { position: relative; isolation: isolate; overflow: hidden; text-align: center; background: var(--cream);
+        margin-bottom: -1px; transform: translateZ(0); backface-visibility: hidden; }
+      .final::before { content: ""; position: absolute; inset: -1px; z-index: -2; transform: translateZ(0);
+        background: url("/tansy/cta-valley.webp") center bottom / cover no-repeat;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.22) 16%, rgba(0,0,0,.62) 34%, #000 54%);
+        mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.22) 16%, rgba(0,0,0,.62) 34%, #000 54%); }
+      .final::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: linear-gradient(180deg, var(--cream) 0%, rgba(247,248,242,.74) 22%, rgba(247,248,242,.3) 42%, rgba(247,248,242,0) 64%); }
+      .final .wrap { position: relative; z-index: 1; }
+      .final h2 { margin: 0 auto; font-size: clamp(38px, 4.8vw, 64px); line-height: 1.04; letter-spacing: -0.04em; }
+      .final h2 em { font-family: "Inter Tight", "Inter", sans-serif; font-style: italic; color: var(--forest); }
+      .final .lede { color: var(--ink); font-weight: 500; text-shadow: 0 1px 18px rgba(255,255,255,.85), 0 0 42px rgba(255,255,255,.65); }
+      footer { position: relative; margin-top: -2px; transform: translateZ(0); backface-visibility: hidden;
+        background: #12331a; color: #cfe3d2; padding: 72px 0 40px; }
+      footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; }
+      footer .logo { color: #fff; }
+      footer p { margin-top: 16px; line-height: 1.6; font-size: 15px; color: #9db8a4; max-width: 320px; }
+      footer h4 { color: #fff; font-family: "Geist Mono", monospace; font-size: 12px; font-weight: 400; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 18px; }
+      footer ul { list-style: none; display: grid; gap: 12px; }
+      footer a { color: #cfe3d2; text-decoration: none; font-size: 15px; }
+      footer a:hover { color: var(--lime); }
+      footer .base { margin-top: 56px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.14); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 13.5px; color: #8aa892; }
+      .reveal { opacity: 0; }
+      .reveal.revealed { opacity: 1; transform: none; }
+      @media (max-width: 1024px) {
+        section { padding: 88px 0; }
+        .hero-top { grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); gap: 44px; }
+        .split, .duo, .free { grid-template-columns: 1fr; }
+        .steps { grid-template-columns: 1fr; }
+        .bento { grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 44px; }
+        .tile { padding: 24px; min-height: 200px; }
+        .tile:last-child { grid-column: span 2; }
+        footer .cols { grid-template-columns: 1fr 1fr; }
+        nav .links { display: none; }
+        .free { padding: 44px 32px; }
+      }
+      /* mobile tidy: one column rhythm, tighter gutters, no squeezed mockups */
+      @media (max-width: 640px) {
+        .wrap { padding: 0 20px; }
+        section { padding: 72px 0; }
+        section[id] { scroll-margin-top: 76px; }
+        h2 { font-size: 32px; line-height: 1.12; }
+        .lede { font-size: 16.5px; line-height: 1.55; margin-top: 16px; }
+        .eyebrow { margin-bottom: 14px; }
+        .btn { padding: 13px 22px; font-size: 15px; }
+        nav .wrap { height: 64px; gap: 16px; }
+        nav .logo { font-size: 19px; }
+        nav .logo img { width: 32px; height: 32px; }
+        nav .btn { margin-left: auto; padding: 9px 16px; font-size: 14px; }
+        .hero { padding-top: 116px; }
+        .hero-top { grid-template-columns: 1fr; gap: 28px; }
+        .hero-side { justify-self: start; }
+        .hero h1 { font-size: 36px; }
+        .hero .lede { margin-top: 0; }
+        .hero .cta { margin-top: 26px; gap: 10px; }
+        .hero .note { font-size: 13.5px; }
+        .band { margin-top: 48px; padding: 32px 14px 0; border-radius: 24px 24px 0 0; }
+        .mock .bar { padding: 11px 14px; }
+        .mock .bar span { font-size: 11px; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mock .body { padding: 20px; }
+        .collab-head { flex-direction: column; gap: 12px; }
+        .collab-head h3 { font-size: 20px; }
+        .collab-head p { font-size: 14.5px; }
+        .collab-head .pill { align-self: flex-start; }
+        .tags { margin-top: 14px; }
+        .seats { flex-wrap: wrap; gap: 12px; margin-top: 18px; padding-top: 16px; }
+        .av { width: 34px; height: 34px; }
+        .toast { padding: 12px 14px; font-size: 13.5px; }
+        .proof { padding: 48px 0 0; }
+        .proof .row { gap: 10px; margin-top: 20px; }
+        .proof .chip { padding: 9px 16px; font-size: 14.5px; }
+        .how-intro { gap: 24px; margin-top: 36px; }
+        .steps { margin-top: 44px; gap: 14px; }
+        .step, .step.wide { padding: 26px 22px; }
+        .step.wide { gap: 24px; }
+        .step h3 { font-size: 22px; line-height: 1.3; }
+        .orbit { height: 340px; margin-top: 28px; }
+        .orbit .hub { width: 76px; height: 76px; border-radius: 22px; }
+        .orbit .hub img { width: 62px; height: 62px; }
+        .orbit .tool { gap: 6px; padding: 7px 12px 7px 10px; font-size: 12.5px; }
+        .orbit .tool .app-ico { width: 16px; height: 16px; }
+        .orbit .tool:nth-child(2) { left: 0 !important; right: auto !important; top: 0 !important; bottom: auto !important; }
+        .orbit .tool:nth-child(3) { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; }
+        .orbit .tool:nth-child(4) { left: 0 !important; right: auto !important; top: 64px !important; bottom: auto !important; }
+        .orbit .tool:nth-child(5) { left: auto !important; right: 0 !important; top: 64px !important; bottom: auto !important; }
+        .orbit .tool:nth-child(6) { left: 0 !important; right: auto !important; top: auto !important; bottom: 64px !important; }
+        .orbit .tool:nth-child(7) { left: auto !important; right: 0 !important; top: auto !important; bottom: 64px !important; }
+        .orbit .tool:nth-child(8) { left: 0 !important; right: auto !important; top: auto !important; bottom: 0 !important; }
+        .orbit .tool:nth-child(9) { left: auto !important; right: 0 !important; top: auto !important; bottom: 0 !important; }
+        .diff-card { padding: 22px; margin-top: 32px; }
+        .diff-card .minus, .diff-card .plus { font-size: 12px; padding: 10px 12px; }
+        .diff-card .approve, .diff-card .review { padding: 12px; font-size: 13.5px; }
+        .diff-card .review { padding-left: 16px; padding-right: 16px; }
+        .pr-card { padding: 22px; }
+        .step .greenband { min-height: 0; padding: 14px; }
+        .glass-planner { padding: 16px; }
+        .glass-planner .gp-tasks li { font-size: 13px; }
+        .glass-planner .gp-foot { flex-wrap: wrap; }
+        .split { gap: 36px; }
+        .feat-list { margin-top: 28px; }
+        .feat-list li { padding: 14px 16px; }
+        .well { height: 520px; padding: 16px; border-radius: 20px; }
+        .panel { inset: 16px; }
+        .vrow { gap: 10px; font-size: 14.5px; }
+        .vrow .meta { font-size: 11px; }
+        .mini-btn { padding: 7px 12px; font-size: 13px; }
+        .status { padding: 4px 9px; font-size: 10.5px; white-space: nowrap; }
+        .duo { gap: 16px; margin-top: 44px; }
+        .duo .card { padding: 28px 22px; border-radius: 20px; }
+        .duo h3 { font-size: 26px; }
+        .duo p { font-size: 15.5px; }
+        .duo .mock { margin-top: 24px; }
+        .duo .mock .body { padding: 6px 18px; }
+        .manifesto p.big { font-size: 28px; line-height: 1.18; }
+        .bento { gap: 12px; margin-top: 40px; grid-auto-rows: auto; }
+        .tile { padding: 20px; min-height: 172px; height: auto; }
+        .tile h3 { padding-top: 28px; font-size: 16px; }
+        .tile p { font-size: 13.5px; }
+        .tile .icon { width: 40px; height: 40px; }
+        .tools-stage { margin-top: 44px; padding: 36px 18px; border-radius: 20px; }
+        .tool-chips { gap: 9px; }
+        .tool-chip { padding: 9px 14px; font-size: 14px; }
+        .tool-chip img { width: 18px; height: 18px; }
+        .tools-arrow { margin: 20px 0; }
+        .free { padding: 36px 24px; gap: 36px; border-radius: 24px; }
+        .free ul { font-size: 15.5px; gap: 13px; }
+        .faq { margin-top: 40px; }
+        .faq-item button { padding: 22px 2px; font-size: 17px; }
+        .faq-item .ans p { padding-bottom: 24px; font-size: 15px; }
+        .final { padding-bottom: 96px; }
+        .final h2 { font-size: 36px; }
+        footer { padding: 56px 0 32px; }
+        footer .cols { gap: 36px 24px; }
+        footer .cols > div:first-child { grid-column: 1 / -1; }
+        footer .base { margin-top: 44px; flex-direction: column; gap: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav { animation: none; }
+        .reveal { opacity: 1; transform: none; }
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="white-in" aria-hidden="true"></div>
+
+    <nav>
+      <div class="wrap">
+        <a class="logo" href="/landingpage-saas"><img src="/logos/underflow-u.png" alt="" width="36" height="36" />underflow</a>
+        <div class="links">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <a class="btn" href="https://underflow-pi.vercel.app">Start free</a>
+      </div>
+    </nav>
+    <div id="smooth-wrapper"><div id="smooth-content">
+
+    <!-- HERO: Tansy two-column, two-tone H1 left, copy + CTAs right,
+         live collab card over alpine band below -->
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-top">
+          <h1 class="reveal">Find your people. <span class="dim">Build together.</span></h1>
+          <div class="hero-side">
+            <p class="lede reveal">Your project lives in eight apps and dies in a group chat. Underflow puts the team, the applications, the chat and the tasks in one place.</p>
+            <div class="cta reveal">
+              <a class="btn" href="https://underflow-pi.vercel.app">Start free <kbd>S</kbd></a>
+              <a class="btn ghost" href="#how">See how it works</a>
+            </div>
+            <p class="note reveal">Free for students. No credit card, no premium plan.</p>
+          </div>
+        </div>
+        <div class="band reveal">
+          <div class="mock" id="hero-collab">
+            <div class="bar"><i></i><i></i><i></i><span>underflow · collaborations</span></div>
+            <div class="body">
+              <div class="collab-head">
+                <div>
+                  <h3>Mobile app for campus canteen queues</h3>
+                  <p>Order ahead, skip the line. Looking for one Flutter dev and one UI designer to ship the demo this semester.</p>
+                </div>
+                <span class="pill open">Open seats</span>
+              </div>
+              <div class="tags"><span class="tag">Flutter</span><span class="tag">UI Design</span><span class="tag">Firebase</span><span class="tag">Semester project</span></div>
+              <div class="seats">
+                <div class="avatars" id="hero-avatars">
+                  <span class="av"><img src="/avatars/raka.jpg" alt="Raka" width="256" height="256" loading="lazy" /></span>
+                  <span class="av"><img src="/avatars/faiz.jpg" alt="Faiz" width="256" height="256" loading="lazy" /></span>
+                  <span class="av"><img src="/avatars/alvina.jpg" alt="Alvina" width="256" height="256" loading="lazy" /></span>
+                  <span class="av empty" id="hero-empty-seat">+</span>
+                  <span class="av empty">+</span>
+                </div>
+                <div>
+                  <div class="count" id="hero-seat-count">3 of 5 seats filled</div>
+                  <div class="sub">Owner approves every application</div>
+                </div>
+              </div>
+              <div class="toast" id="hero-toast"><span class="check">✓</span><span><b>Nadia applied</b> for UI Designer. Approved, seat filled.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SOCIAL PROOF: honest strip, no invented numbers -->
+    <div class="proof wrap">
+      <p class="reveal">Built by students, for student teams</p>
+      <div class="row">
+        <span class="chip reveal">Semester projects</span>
+        <span class="chip reveal">Hackathon teams</span>
+        <span class="chip reveal">Portfolio crews</span>
+        <span class="chip reveal">Coursework groups</span>
+        <span class="chip reveal">Competition squads</span>
+      </div>
+    </div>
+
+    <!-- 3 STEPS -->
+    <section id="how">
+      <div class="wrap">
+        <h2 class="reveal">From group chat chaos <span class="dim">to a team that ships.</span></h2>
+        <div class="how-intro reveal">
+          <p><b>Today,</b> every project starts in a chat and dies in a chat. Eight apps, and the team never really forms.</p>
+          <p class="answer"><b>With Underflow,</b> the project, the people, and the work live in one place. From the first seat to the final ship.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <div class="num">01</div>
+            <h3>Post the project, open the seats.</h3>
+            <p>Describe what you are building and who you need. Skills, roles, how many seats. Your collaboration goes live on the feed.</p>
+            <div class="orbit" aria-hidden="true">
+              <svg class="orbit-lines" viewBox="0 0 560 300" preserveAspectRatio="none"><path d="M70 40 Q280 120 280 150"/><path d="M200 30 Q270 100 280 150"/><path d="M360 30 Q300 100 280 150"/><path d="M490 40 Q300 120 280 150"/><path d="M70 265 Q280 190 280 150"/><path d="M200 275 Q270 200 280 150"/><path d="M360 275 Q300 200 280 150"/><path d="M490 265 Q300 190 280 150"/></svg>
+              <span class="tool" style="left:2%;top:4%"><img class="app-ico" src="/logos/whatsapp.svg" alt="" width="20" height="20" />WhatsApp</span><span class="tool" style="left:27%;top:0"><img class="app-ico" src="/logos/discord.svg" alt="" width="20" height="20" />Discord</span><span class="tool" style="left:55%;top:0"><img class="app-ico" src="/logos/trello.svg" alt="" width="20" height="20" />Trello</span><span class="tool" style="right:2%;top:4%"><img class="app-ico" src="/logos/forms.svg" alt="" width="20" height="20" />Forms</span>
+              <span class="tool" style="left:2%;bottom:4%"><img class="app-ico" src="/logos/instagram.svg" alt="" width="20" height="20" />Instagram</span><span class="tool" style="left:27%;bottom:0"><img class="app-ico" src="/logos/calendar.svg" alt="" width="20" height="20" />Calendar</span><span class="tool" style="left:55%;bottom:0"><img class="app-ico" src="/logos/linkedin.svg" alt="" width="20" height="20" />LinkedIn</span><span class="tool" style="right:2%;bottom:4%"><img class="app-ico" src="/logos/gmail.svg" alt="" width="20" height="20" />Gmail</span>
+              <div class="hub"><img src="/logos/underflow-u.png" alt="Underflow" width="96" height="96" /></div>
+            </div>
+          </div>
+          <div class="step reveal">
+            <div class="band" aria-hidden="true"></div>
+            <div class="num">02</div>
+            <h3>Applications come to you.</h3>
+            <p>People apply with a message, not a form in another app. You approve who joins, with the reason right there.</p>
+            <div class="diff-card">
+              <span class="tag">New application</span>
+              <h4>Frontend seat, portfolio attached</h4>
+              <div class="minus">- Group chat &rarr; seen, no reply</div>
+              <div class="plus">+ Underflow &rarr; approved, in the Circle</div>
+              <p class="note">Skills match the seat. Approve, and they get the Circle and the planner instantly.</p>
+              <div class="actions"><button class="approve" type="button">Approve &amp; add to team</button><button class="review" type="button">Review</button></div>
+            </div>
+          </div>
+          <div class="step wide reveal">
+            <div>
+              <div class="num">03</div>
+              <h3>The team works in one place.</h3>
+              <p>Approved members get the Circle for chat and announcements, plus a planner board for tasks. No more digging through eight apps.</p>
+            </div>
+            <div class="pr-card">
+              <span class="merged">Shipped</span>
+              <h4>Planner board, week one</h4>
+              <div class="meta">CIRCLE #12 &middot; 5 MEMBERS &middot; 14 TASKS DONE</div>
+              <div class="reading">Underflow is keeping the board up to date...</div>
+            </div>
+            <div class="greenband">
+              <div class="glass-planner" id="glass-planner" aria-label="Planner board preview: 14 of 18 tasks done, 5 members">
+                <div class="gp-head">
+                  <div>
+                    <div class="gp-title">Planner · week one</div>
+                    <div class="gp-meta" id="gp-meta">14 OF 18 TASKS DONE</div>
+                  </div>
+                  <div class="gp-pct" id="gp-pct">78%</div>
+                </div>
+                <div class="gp-bar" aria-hidden="true"><i id="gp-bar-fill"></i></div>
+                <ul class="gp-tasks">
+                  <li data-gp-task data-owner="1"><span class="gp-check" aria-hidden="true">&#10003;</span><span class="gp-label done">Landing page hero</span><span class="gp-who">NADIA</span></li>
+                  <li data-gp-task data-owner="3"><span class="gp-check" aria-hidden="true">&#10003;</span><span class="gp-label done">API routes + auth</span><span class="gp-who">FAIZ</span></li>
+                  <li data-gp-task data-owner="0"><span class="gp-check" aria-hidden="true">&#10003;</span><span class="gp-label done">Circle announcements</span><span class="gp-who">RAKA</span></li>
+                  <li data-gp-task data-owner="2"><span class="gp-check doing" aria-hidden="true">&#8230;</span><span class="gp-label">Mobile demo build</span><span class="gp-who">BIMA</span></li>
+                </ul>
+                <div class="gp-foot">
+                  <div class="gp-avatars" aria-hidden="true"><span class="gp-av"><img src="/avatars/raka.jpg" alt="Raka" width="256" height="256" loading="lazy" /></span><span class="gp-av"><img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" loading="lazy" /></span><span class="gp-av"><img src="/avatars/bima.jpg" alt="Bima" width="256" height="256" loading="lazy" /></span><span class="gp-av"><img src="/avatars/faiz.jpg" alt="Faiz" width="256" height="256" loading="lazy" /></span><span class="gp-av"><img src="/avatars/alvina.jpg" alt="Alvina" width="256" height="256" loading="lazy" /></span></div>
+                  <div class="gp-members"><b id="gp-member-count">5 members</b> · everyone sees it move</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROTATING FEATURES -->
+    <section class="alt" id="features">
+      <div class="wrap">
+        <p class="eyebrow reveal">Features</p>
+        <h2 class="reveal">Everything the project needs. <span class="dim">Nothing it doesn't.</span></h2>
+        <div class="split">
+          <ul class="feat-list reveal" id="feat-list">
+            <li class="active" data-panel="p-apps"><h3>Applications</h3><p>A queue of people who want in. Approve, and they are in the Circle instantly. Decline, and it stays polite and private.</p></li>
+            <li data-panel="p-circle"><h3>Circles</h3><p>Your team's own space. Announcements from the owner, general chat for everyone, files attached where the conversation is.</p></li>
+            <li data-panel="p-planner"><h3>Planner</h3><p>A board per collaboration. Every member gets a lane, tasks move as work moves, and nothing gets lost between apps.</p></li>
+            <li data-panel="p-ai"><h3>AI moderation</h3><p>Posts and comments are checked after they go live. Violations come down with a notice, appeals go to a human.</p></li>
+            <li data-panel="p-feed"><h3>Feed and search</h3><p>See what other students are building, search people by skill, and find the missing member before the deadline finds you.</p></li>
+          </ul>
+          <div class="well reveal">
+            <div class="panel active" id="p-apps">
+              <div class="mock"><div class="bar"><i></i><i></i><i></i><span>applications · canteen queue app</span></div><div class="body" id="apps-body">
+                <div class="vrow"><span class="av"><img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Nadia — UI Designer</div><div class="meta">"I redesigned our faculty site last semester, portfolio attached."</div></div><span class="status ok" data-app-status>Approved</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/bima.jpg" alt="Bima" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Bima — Flutter Dev</div><div class="meta">"Shipped two Play Store apps, can start this week."</div></div><span class="status wait" data-app-status>Reviewing</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/salsa.jpg" alt="Salsa" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Salsa — Backend</div><div class="meta">"Comfortable with Firebase and REST APIs."</div></div><span class="status wait" data-app-status>Waiting</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/faiz.jpg" alt="Faiz" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Faiz — API &amp; Database</div><div class="meta">"I can own the queue API and the schema."</div></div><span class="status wait">Waiting</span></div>
+              </div></div>
+            </div>
+            <div class="panel" id="p-circle">
+              <div class="mock"><div class="bar"><i></i><i></i><i></i><span>circle · canteen queue app</span></div><div class="body" id="circle-body">
+                <p class="zone-label">Announcements</p>
+                <div class="msg them"><div class="who">Raka · owner</div><span class="msg-text">Demo day moved to Friday. Check your lane.</span></div>
+                <p class="zone-label">General</p>
+                <div class="msg them"><div class="who">Nadia</div><span class="msg-text">New mockups are in the files. Queue first.</span></div>
+                <div class="msg me"><div class="who">You</div><span class="msg-text">Looks clean. Can the API match by Thursday?</span></div>
+                <div class="msg them" id="circle-typing"><div class="who">Bima</div><span class="msg-text"><span id="circle-typed">Already on it</span><span id="circle-caret">▍</span></span></div>
+                <div class="composer">Message the Circle…<span class="send">↑</span></div>
+              </div></div>
+            </div>
+            <div class="panel" id="p-planner">
+              <div class="mock"><div class="bar"><i></i><i></i><i></i><span>planner · canteen queue app</span></div><div class="body">
+                <div class="board">
+                  <div class="lane"><h4>To do</h4><div class="task">Payment mock<div class="meta">Nadia · Fri</div></div><div class="task">Push notifications<div class="meta">Bima · Mon</div></div><div class="task">Demo script<div class="meta">Raka · Tue</div></div></div>
+                  <div class="lane"><h4>Doing</h4><div class="task" id="planner-moving">Queue API<div class="meta">Bima · Thu</div></div><div class="task">Empty states<div class="meta">Nadia · Wed</div></div><div class="task">Circle files<div class="meta">Salsa · Fri</div></div></div>
+                  <div class="lane"><h4>Done</h4><div class="task done">Login flow<div class="meta">Raka</div></div><div class="task done">Menu data model<div class="meta">Salsa</div></div><div class="task done">Seat approvals<div class="meta">Faiz</div></div></div>
+                </div>
+              </div></div>
+            </div>
+            <div class="panel" id="p-ai">
+              <div class="mock"><div class="bar"><i></i><i></i><i></i><span>feed · moderation</span></div><div class="body">
+                <div class="vrow"><span class="av"><img src="/avatars/raka.jpg" alt="Raka" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Raka posted</div><div class="meta">"Looking for a Flutter dev for our canteen app, demo in 3 weeks."</div></div></div>
+                <div class="vrow"><span class="av"><img src="/avatars/alvina.jpg" alt="Alvina" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Alvina commented</div><div class="meta">"Portfolio sent. Happy to pair on the queue screen."</div></div></div>
+                <div class="verdict" id="ai-verdict"><span class="shield">✓</span><div><b>AI check passed.</b> Post stays live. Anything that breaks the rules is removed with a notice, and a human reviews every appeal.</div></div>
+                <div class="ai-stats"><div><b>Live first</b><span>publish, then check</span></div><div><b>Notice</b><span>every removal</span></div><div><b>Human</b><span>reviews appeals</span></div></div>
+              </div></div>
+            </div>
+            <div class="panel" id="p-feed">
+              <div class="mock"><div class="bar"><i></i><i></i><i></i><span>search people</span></div><div class="body">
+                <div class="vrow"><div class="grow"><div class="name" id="search-query">flutter ui design</div><div class="meta">Searching by skill</div></div><span class="pill open">3 people</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Nadia</div><div class="meta">UI Design · Figma · 2 collabs shipped</div></div><span class="status ok">Open to join</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/bima.jpg" alt="Bima" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Bima</div><div class="meta">Flutter · Firebase · 1 collab shipped</div></div><span class="status ok">Open to join</span></div>
+                <div class="vrow"><span class="av"><img src="/avatars/salsa.jpg" alt="Salsa" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Salsa</div><div class="meta">Backend · REST APIs · 2 collabs shipped</div></div><span class="status ok">Open to join</span></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO PANELS -->
+    <section>
+      <div class="wrap">
+        <p class="eyebrow reveal">Two sides, one project</p>
+        <h2 class="reveal">Whichever side you start from, <span class="dim">you meet in the middle.</span></h2>
+        <div class="duo">
+          <div class="card light reveal">
+            <h3>Looking for a team?</h3>
+            <p>Browse collaborations that are actually open, filter by the skills you have, and apply with a message that says why you fit. Your profile carries your portfolio, so owners see proof, not promises.</p>
+            <div class="mock"><div class="body">
+              <div class="vrow"><div class="grow"><div class="name">Canteen queue app</div><div class="meta">Needs Flutter · UI Design</div></div><button class="mini-btn" type="button">Apply</button></div>
+              <div class="vrow"><div class="grow"><div class="name">Study group matcher</div><div class="meta">Needs Backend · Data</div></div><button class="mini-btn ghost" type="button">View</button></div>
+            </div></div>
+          </div>
+          <div class="card dark reveal">
+            <h3>Have a project?</h3>
+            <p>Post it, open the seats, and review applications in one queue. Approve someone and their Circle access, planner lane and inbox thread already exist. The team forms itself around the work.</p>
+            <div class="mock"><div class="body">
+              <div class="vrow"><span class="av"><img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Nadia applied</div><div class="meta">UI Designer · just now</div></div><button class="mini-btn" type="button">Approve</button></div>
+              <div class="vrow"><span class="av"><img src="/avatars/bima.jpg" alt="Bima" width="256" height="256" loading="lazy" /></span><div class="grow"><div class="name">Bima applied</div><div class="meta">Flutter Dev · 1h ago</div></div><button class="mini-btn ghost" type="button">Review</button></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="alt">
+      <div class="wrap manifesto">
+        <p class="big" id="manifesto-text">Every student project starts the same way. <span class="dim">A chat, a spreadsheet, a board nobody opens, a folder nobody can find.</span> Eight apps, eight plans, and the team still never forms. <em>Underflow is the one place where it does.</em></p>
+      </div>
+    </section>
+
+    <!-- BENTO -->
+    <section>
+      <div class="wrap">
+        <p class="eyebrow reveal">Inside Underflow</p>
+        <h2 class="reveal">Small tools, <span class="dim">pointed at the same project.</span></h2>
+        <div class="bento">
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></div><h3>Planner board</h3><p>One board per collaboration, a lane per member. Drag a task, everyone sees it move.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>AI moderation</h3><p>Checked after posting, removed with a notice, appealed to a human.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Search people</h3><p>Find members by skill, not by who happens to be in the chat.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></div><h3>Feed</h3><p>What students are building right now, open seats included.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><h3>Inbox</h3><p>Applications and decisions land here, not buried in chat history.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg></div><h3>Circle zones</h3><p>Announcements stay announcements. General stays general.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M4 20c.8-3.2 3-5 6-5s5.2 1.8 6 5M18 8v6M15 11h6"/></svg></div><h3>Applications</h3><p>Owner approval on every seat. No accidental members.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></div><h3>Portfolio profile</h3><p>Shipped collabs on your profile. Proof over promises.</p></div>
+          <div class="tile reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div><h3>Roles that mean something</h3><p>Owners run the project, project managers run the board, members run their tasks. Permissions match the job.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 TOOLS BECOME 1 -->
+    <section class="alt">
+      <div class="wrap">
+        <p class="eyebrow reveal">The whole point</p>
+        <h2 class="reveal">Eight tools become <span class="dim">one place.</span></h2>
+        <div class="tools-stage reveal" id="tools-stage">
+          <div class="tool-chips" id="tool-chips">
+            <span class="tool-chip"><img src="/logos/whatsapp.svg" alt="" width="20" height="20" loading="lazy" />WhatsApp</span>
+            <span class="tool-chip"><img src="/logos/discord.svg" alt="" width="20" height="20" loading="lazy" />Discord</span>
+            <span class="tool-chip"><img src="/logos/trello.svg" alt="" width="20" height="20" loading="lazy" />Trello</span>
+            <span class="tool-chip"><img src="/logos/forms.svg" alt="" width="20" height="20" loading="lazy" />Google Forms</span>
+            <span class="tool-chip"><img src="/logos/instagram.svg" alt="" width="20" height="20" loading="lazy" />Instagram</span>
+            <span class="tool-chip"><img src="/logos/calendar.svg" alt="" width="20" height="20" loading="lazy" />Calendar</span>
+            <span class="tool-chip"><img src="/logos/linkedin.svg" alt="" width="20" height="20" loading="lazy" />LinkedIn</span>
+            <span class="tool-chip"><img src="/logos/gmail.svg" alt="" width="20" height="20" loading="lazy" />Gmail</span>
+          </div>
+          <div class="tools-arrow">↓</div>
+          <div class="mock one-card"><div class="body">
+            <div class="collab-head"><div><h3 style="font-size:20px">Canteen queue app</h3><p>Team, chat, tasks, applications. One link.</p></div><span class="pill open">5 of 5</span></div>
+            <div class="seats"><div class="avatars">
+              <span class="av"><img src="/avatars/raka.jpg" alt="Raka" width="256" height="256" loading="lazy" /></span><span class="av"><img src="/avatars/faiz.jpg" alt="Faiz" width="256" height="256" loading="lazy" /></span><span class="av"><img src="/avatars/alvina.jpg" alt="Alvina" width="256" height="256" loading="lazy" /></span><span class="av"><img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" loading="lazy" /></span><span class="av"><img src="/avatars/bima.jpg" alt="Bima" width="256" height="256" loading="lazy" /></span>
+            </div><div><div class="count">Team complete</div><div class="sub">Circle and planner already running</div></div></div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREE FOR STUDENTS -->
+    <section>
+      <div class="wrap">
+        <div class="free">
+          <div class="reveal">
+            <p class="eyebrow" style="color:var(--lime)">Pricing</p>
+            <h2>Free for students. <span style="color:#7fa58a">That's the plan.</span></h2>
+            <p class="lede">Every other tool sells another plan. Underflow doesn't. The full product, for the people it was built for.</p>
+            <div style="margin-top:32px"><a class="btn green" href="https://underflow-pi.vercel.app">Start free</a></div>
+          </div>
+          <ul class="reveal">
+            <li>Unlimited collaborations and applications</li>
+            <li>Circles with announcements and general zones</li>
+            <li>Planner board for every project</li>
+            <li>AI moderation on posts and comments</li>
+            <li>No credit card. No premium tier waiting.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="alt" id="faq">
+      <div class="wrap">
+        <p class="eyebrow reveal" style="text-align:center">FAQ</p>
+        <h2 class="reveal" style="margin:0 auto;text-align:center">Questions, <span class="dim">answered straight.</span></h2>
+        <div class="faq">
+          <div class="faq-item reveal"><button type="button">Is it really free?<span class="plus">+</span></button><div class="ans"><p>Yes. Underflow is built for students and there is no paid tier. Collaborations, applications, Circles, planner and AI moderation are all included.</p></div></div>
+          <div class="faq-item reveal"><button type="button">Who can apply to a collaboration?<span class="plus">+</span></button><div class="ans"><p>Any signed-in student. You apply with a message, the owner reviews it, and approval puts you straight into the team's Circle and planner.</p></div></div>
+          <div class="faq-item reveal"><button type="button">How is a Circle different from a group chat?<span class="plus">+</span></button><div class="ans"><p>A Circle belongs to the project. Announcements from the owner sit in their own zone, general chat stays separate, files live with the conversation, and membership follows the collaboration roster automatically.</p></div></div>
+          <div class="faq-item reveal"><button type="button">What does the AI moderation actually do?<span class="plus">+</span></button><div class="ans"><p>New posts, comments and collaborations go live first, then get checked. Content that breaks the rules is removed with a notice explaining why. Appeals are reviewed by a human, never by the AI alone.</p></div></div>
+          <div class="faq-item reveal"><button type="button">Can I use it for coursework groups?<span class="plus">+</span></button><div class="ans"><p>That's half of what it's for. Semester projects, practicum groups, hackathon teams, competition squads. If the work needs a team and a board, it fits.</p></div></div>
+          <div class="faq-item reveal"><button type="button">Do I need to install anything?<span class="plus">+</span></button><div class="ans"><p>No. Underflow runs in the browser. Open the link, sign in, and your collaborations, inbox and Circles are there.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final">
+      <div class="wrap">
+        <h2 class="reveal">Find your people. <em>Build together.</em></h2>
+        <p class="lede reveal" style="margin:24px auto 0">Your next project doesn't need a ninth app. It needs the team in one place.</p>
+        <div class="reveal" style="margin-top:38px"><a class="btn green" href="https://underflow-pi.vercel.app" style="padding:17px 36px;font-size:17px">Start free</a></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="cols">
+          <div class="reveal">
+            <a class="logo" href="/landingpage-saas"><img src="/logos/underflow-u.png" alt="" width="36" height="36" />underflow</a>
+            <p>The collaboration platform for students. Post a project, approve your team, build in one place.</p>
+          </div>
+          <div class="reveal"><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+          <div class="reveal"><h4>App</h4><ul><li><a href="https://underflow-pi.vercel.app">Open Underflow</a></li><li><a href="/">Watch the story</a></li></ul></div>
+          <div class="reveal"><h4>Team</h4><ul><li><a href="#faq">About</a></li><li><a href="#faq">Contact</a></li></ul></div>
+        </div>
+        <div class="base reveal"><span>© 2026 Underflow. Built by students.</span><span>Eight tools become one.</span></div>
+      </div>
+    </footer>
+
+    </div></div>
+    <script>
+      import gsap from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      import { ScrollSmoother } from "gsap/ScrollSmoother";
+      import { SplitText } from "gsap/SplitText";
+      gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // GSAP ScrollSmoother (free since GSAP 3.13): smooth scroll
+      // integrated with ScrollTrigger natively.
+      let smoother: any = null;
+      if (!reduced) {
+        smoother = ScrollSmoother.create({
+          wrapper: "#smooth-wrapper", content: "#smooth-content",
+          smooth: 1.15, effects: false, normalizeScroll: true,
+        });
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+          a.addEventListener("click", (e) => {
+            const target = document.querySelector(a.getAttribute("href") || "");
+            if (target) { e.preventDefault(); smoother.scrollTo(target as HTMLElement, true, "top 84px"); }
+          });
+        });
+      }
+
+      // Fixed nav: transparent at the top, blurred bar once scrolled.
+      const navEl = document.querySelector("nav");
+      const syncNav = () => navEl?.classList.toggle("scrolled", window.scrollY > 8);
+      syncNav();
+      window.addEventListener("scroll", syncNav, { passive: true });
+
+      // Arrive from tunnel whiteout: start white, fade in.
+      try {
+        if (sessionStorage.getItem("uf-from-tunnel") === "1") {
+          sessionStorage.removeItem("uf-from-tunnel");
+          const w = document.getElementById("white-in");
+          if (w) { w.classList.add("on"); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("go"))); }
+        }
+      } catch { /* storage unavailable: plain load */ }
+
+      // Section open reveals: every section gets one ScrollTrigger
+      // timeline; its headings/cards stagger in fade + slide + scale.
+      if (reduced) {
+        document.querySelectorAll(".reveal").forEach((el) => { (el as HTMLElement).style.opacity = "1"; (el as HTMLElement).style.transform = "none"; });
+      } else {
+        const cardSel = ".step, .tile, .card, .band, .well, .feat-list, .tools-stage, .faq-item, .manifesto, .free > div, .free > ul";
+        document.querySelectorAll<HTMLElement>("header.hero, .proof, section, footer").forEach((group) => {
+          const targets = gsap.utils.toArray<HTMLElement>(group.querySelectorAll(".reveal"))
+            .filter((el) => !el.dataset.revealInit);
+          if (!targets.length) return;
+          targets.forEach((el) => {
+            el.dataset.revealInit = "1";
+            const isCard = el.matches(cardSel);
+            const isHead = /^H[12]$/.test(el.tagName);
+            gsap.set(el, {
+              opacity: 0,
+              y: isCard ? 28 : isHead ? 24 : 16,
+              scale: isCard ? 0.98 : 1,
+              transformOrigin: "50% 100%",
+              willChange: "transform, opacity",
+            });
+          });
+          const topOf = (el: HTMLElement) => { let y = 0; let n: HTMLElement | null = el; while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return y; };
+          const rows: HTMLElement[][] = [];
+          targets.forEach((el) => {
+            const row = rows.find((r) => Math.abs(topOf(r[0]) - topOf(el)) < 60);
+            if (row) row.push(el); else rows.push([el]);
+          });
+          rows.forEach((row) => {
+            gsap.to(row, {
+              opacity: 1, y: 0, scale: 1,
+              duration: 1.05, ease: "power2.out",
+              stagger: { each: 0.07, from: "start" },
+              overwrite: "auto",
+              onComplete: () => row.forEach((el) => {
+                el.classList.add("revealed");
+                gsap.set(el, { clearProps: "opacity,transform,willChange" });
+              }),
+              ...(group.matches("header.hero") ? { delay: 0.12 } : { scrollTrigger: { trigger: row[0], start: group.matches("footer") ? "top 97%" : "top 92%", once: true, toggleActions: "play none none none" } }),
+            });
+          });
+        });
+      }
+
+      // Manifesto: SplitText word-by-word opacity scrub. Words start
+      // faint and settle to full ink as the paragraph crosses the
+      // viewport; scrubbing back up reverses it. autoSplit re-splits
+      // on resize/font load and rebuilds the tween via onSplit.
+      if (!reduced) {
+        const manifestoText = document.getElementById("manifesto-text");
+        if (manifestoText) {
+          SplitText.create(manifestoText, {
+            type: "words",
+            wordsClass: "manifesto-word",
+            autoSplit: true,
+            onSplit: (self: any) => gsap.fromTo(self.words,
+              { opacity: 0.14, y: 10 },
+              {
+                opacity: 1, y: 0, ease: "none",
+                stagger: { each: 0.06, from: "start" },
+                scrollTrigger: {
+                  trigger: manifestoText,
+                  start: "top 82%",
+                  end: "bottom 42%",
+                  scrub: 0.6,
+                },
+              }),
+          });
+        }
+      }
+
+      // Vignette helper: run loop only while visible.
+      function loopWhenVisible(el: Element | null, run: () => gsap.core.Timeline) {
+        if (!el || reduced) return;
+        let tl: gsap.core.Timeline | null = null;
+        new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting && !tl) tl = run();
+            else if (!e.isIntersecting && tl) { tl.kill(); tl = null; }
+          }
+        }, { threshold: 0.12 }).observe(el);
+      }
+
+      // Vignette 1: hero collab — application approved, seat fills.
+      loopWhenVisible(document.getElementById("hero-collab"), () => {
+        const toast = document.getElementById("hero-toast");
+        const empty = document.getElementById("hero-empty-seat");
+        const count = document.getElementById("hero-seat-count");
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
+        tl.call(() => {
+            if (empty) { empty.innerHTML = "+"; empty.classList.add("empty"); empty.style.background = ""; empty.style.color = ""; }
+            if (count) count.textContent = "3 of 5 seats filled";
+          })
+          .to(toast, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, "+=1.4")
+          .call(() => {
+            if (empty) { empty.innerHTML = '<img src="/avatars/nadia.jpg" alt="Nadia" width="256" height="256" />'; empty.classList.remove("empty"); empty.style.background = ""; empty.style.color = ""; }
+            if (count) count.textContent = "4 of 5 seats filled";
+          }, [], "+=0.5")
+          .fromTo(empty, { scale: 0.4 }, { scale: 1, duration: 0.5, ease: "back.out(2.2)" }, "<")
+          .to(toast, { opacity: 0, y: 8, duration: 0.45, ease: "power2.in" }, "+=2.6");
+        return tl;
+      });
+
+      // Vignette: card 03 glass planner — members join, tasks check off, progress fills.
+      loopWhenVisible(document.getElementById("glass-planner"), () => {
+        const tasks = Array.from(document.querySelectorAll<HTMLElement>("[data-gp-task]"));
+        const avatars = Array.from(document.querySelectorAll<HTMLElement>(".glass-planner .gp-av"));
+        const meta = document.getElementById("gp-meta");
+        const pct = document.getElementById("gp-pct");
+        const fill = document.getElementById("gp-bar-fill");
+        const memberCount = document.getElementById("gp-member-count");
+        const prog = { done: 10 };
+        const renderProg = () => {
+          const p = Math.round((prog.done / 18) * 100);
+          if (fill) fill.style.width = p + "%";
+          if (pct) pct.textContent = p + "%";
+          if (meta) meta.textContent = Math.round(prog.done) + " OF 18 TASKS DONE";
+        };
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.8 });
+        tl.call(() => {
+            prog.done = 10; renderProg();
+            tasks.forEach((li) => {
+              const check = li.querySelector<HTMLElement>(".gp-check");
+              const label = li.querySelector<HTMLElement>(".gp-label");
+              if (check) { check.className = "gp-check pending"; check.textContent = "…"; }
+              if (label) label.classList.remove("done");
+            });
+            avatars.forEach((av) => av.classList.add("off"));
+            if (memberCount) memberCount.textContent = "0 members";
+          })
+          // Members join one by one.
+          .call(() => {}, [], "+=0.5");
+        avatars.forEach((av, i) => {
+          tl.call(() => {
+              av.classList.remove("off");
+              if (memberCount) memberCount.textContent = (i + 1) + (i === 0 ? " member" : " members");
+            }, [], i === 0 ? "+=0.1" : "+=0.32")
+            .fromTo(av, { scale: 0.4, y: 8 }, { scale: 1, y: 0, duration: 0.45, ease: "back.out(2.4)" }, "<");
+        });
+        // Tasks check off one by one; owner avatar pulses, progress fills.
+        tasks.forEach((li, i) => {
+          const check = li.querySelector<HTMLElement>(".gp-check");
+          const label = li.querySelector<HTMLElement>(".gp-label");
+          const owner = avatars[Number(li.dataset.owner || 0)];
+          tl.call(() => {
+              if (check) { check.className = "gp-check"; check.textContent = "✓"; }
+              if (label) label.classList.add("done");
+            }, [], i === 0 ? "+=0.7" : "+=0.85")
+            .fromTo(check, { scale: 0.5 }, { scale: 1, duration: 0.45, ease: "back.out(3)" }, "<")
+            .fromTo(owner, { scale: 1 }, { scale: 1.28, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, "<")
+            .to(prog, { done: 11 + i, duration: 0.55, ease: "power2.out", onUpdate: renderProg }, "<");
+        });
+        tl.to({}, { duration: 2.4 });
+        return tl;
+      });
+
+      // Rotating features: list item activates, panel swaps, 4.2s each.
+      const items = Array.from(document.querySelectorAll<HTMLElement>("#feat-list li"));
+      let featIdx = 0; let featTimer: number | undefined; let featTween: gsap.core.Timeline | undefined;
+      function activateFeat(i: number) {
+        if (i === featIdx && document.querySelector(".panel.active")?.id === items[i].dataset.panel) return;
+        const prev = document.querySelector<HTMLElement>(".panel.active");
+        featIdx = i;
+        items.forEach((li, j) => li.classList.toggle("active", j === i));
+        const panel = document.getElementById(items[i].dataset.panel || "");
+        if (!panel || panel === prev) return;
+        featTween?.kill();
+        if (reduced) {
+          prev?.classList.remove("active");
+          panel.classList.add("active");
+          gsap.set([prev, panel], { clearProps: "opacity,transform,visibility" });
+          return;
+        }
+        panel.classList.add("active");
+        featTween = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+        if (prev) featTween.to(prev, { opacity: 0, y: -16, scale: 0.985, duration: 0.38, onComplete: () => { prev.classList.remove("active"); gsap.set(prev, { clearProps: "opacity,transform,visibility" }); } }, 0);
+        featTween.fromTo(panel, { opacity: 0, y: 22, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out", clearProps: "transform" }, prev ? 0.1 : 0);
+      }
+      function featCycle() {
+        window.clearInterval(featTimer);
+        if (reduced) return;
+        featTimer = window.setInterval(() => activateFeat((featIdx + 1) % items.length), 4200);
+      }
+      items.forEach((li, i) => li.addEventListener("click", () => { activateFeat(i); featCycle(); }));
+      loopWhenVisible(document.getElementById("feat-list"), () => { featCycle(); return gsap.timeline(); });
+
+      // Vignette: applications statuses settle one by one.
+      loopWhenVisible(document.getElementById("p-apps"), () => {
+        const stats = document.querySelectorAll<HTMLElement>("[data-app-status]");
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.4 });
+        tl.call(() => stats.forEach((s, i) => { s.className = "status " + (i === 0 ? "ok" : "wait"); s.textContent = i === 0 ? "Approved" : i === 1 ? "Reviewing" : "Waiting"; }))
+          .call(() => { stats[1].className = "status ok"; stats[1].textContent = "Approved"; }, [], "+=1.8")
+          .fromTo(stats[1], { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, "<")
+          .call(() => { stats[2].className = "status no"; stats[2].textContent = "Declined"; }, [], "+=1.6");
+        return tl;
+      });
+
+      // Vignette: circle typing caret.
+      loopWhenVisible(document.getElementById("p-circle"), () => {
+        const typed = document.getElementById("circle-typed");
+        const full = "Already on it, API matches Thursday.";
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2 });
+        const obj = { n: 0 };
+        tl.call(() => { obj.n = 0; if (typed) typed.textContent = ""; })
+          .to(obj, { n: full.length, duration: 1.6, ease: "none",
+            onUpdate: () => { if (typed) typed.textContent = full.slice(0, Math.round(obj.n)); } }, "+=0.8")
+          .to({}, { duration: 2.2 });
+        return tl;
+      });
+
+      // Vignette: planner task moves Doing -> Done, then resets.
+      loopWhenVisible(document.getElementById("p-planner"), () => {
+        const task = document.getElementById("planner-moving");
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
+        tl.call(() => task?.classList.remove("done"))
+          .to(task, { x: 14, duration: 0.5, ease: "power2.inOut" }, "+=1.6")
+          .call(() => task?.classList.add("done"))
+          .to(task, { x: 0, duration: 0.5, ease: "power2.inOut" }, "+=1.8");
+        return tl;
+      });
+
+      // Vignette: 8 tool chips shrink into the one card, loop.
+      loopWhenVisible(document.getElementById("tools-stage"), () => {
+        const chips = document.querySelectorAll<HTMLElement>(".tool-chip");
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.6 });
+        tl.set(chips, { opacity: 1, y: 0, scale: 1 })
+          .to(chips, { y: 46, scale: 0.55, opacity: 0, duration: 0.7, ease: "power2.in", stagger: 0.16 }, "+=1.8")
+          .to({}, { duration: 1.4 })
+          .fromTo(chips, { y: -18, scale: 0.8, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.8)", stagger: 0.09 });
+        return tl;
+      });
+
+      // FAQ accordion (staircase pattern).
+      document.querySelectorAll<HTMLElement>(".faq-item").forEach((item) => {
+        const btn = item.querySelector("button");
+        const ans = item.querySelector<HTMLElement>(".ans");
+        btn?.addEventListener("click", () => {
+          const open = item.classList.toggle("open");
+          if (ans) ans.style.maxHeight = open ? ans.scrollHeight + "px" : "0";
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Underflow page assets - proprietary, local only, never commit
+local-assets/underflow-page-assets/*
+!local-assets/underflow-page-assets/INVENTORY.md
+
+# Underflow page runtime copies - proprietary assets + three decoder libs, local only
+public/underflow-page/
+public/draco/
+public/basis/

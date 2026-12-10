@@ -1,0 +1,287 @@
+  .zs { position: relative; background: #06110c; color: #e7e7e7; font-family: "Supply Sans", "Inter", system-ui, sans-serif; }
+  /* Loader pre-paint layers sit behind the WebGL canvas (z 0 vs z 1), exactly
+     as in Zero's index.html (REA §1.2). */
+  #bg-gradient { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-color: rgb(28,72,57); background-image: radial-gradient(ellipse 126.7vw 143.4vh at 50% 130%, rgb(212,246,235) 15.855%, rgb(179,222,209) 26.169%, rgb(145,199,183) 36.483%, rgb(112,175,156) 46.797%, rgb(78,151,130) 57.111%, rgb(53,111,94) 78.555%, rgb(28,72,57) 100%); }
+  #pre-canvas-99 { position: fixed; left: 2.0833vw; bottom: 3.7037vh; bottom: 3.7037svh; z-index: 0; pointer-events: none; user-select: none; font: 700 16.667vh/1 'Supply Sans', monospace; font-size: 16.667svh; color: #fff; }
+  @media (max-width: 767px) { #pre-canvas-99 { left: 4.1667vw; font-size: 10.185vh; font-size: 10.185svh; } }
+  #zs-canvas { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+  /* Film grain + vignette, as in Zero's renders: grain is an animated SVG
+     turbulence tile (overlay blend, subtle); vignette darkens the frame edges
+     so the centre subject holds focus. Both sit above the canvas, below the
+     chrome (z 20) and the loader/gate (z 35/40). */
+  .zs-vignette { position: fixed; inset: 0; z-index: 15; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0,0,0,.34) 100%); }
+  .zs-grain { position: fixed; inset: -60%; z-index: 15; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.55'/></svg>"); animation: zs-grain-shift 1.2s steps(4) infinite; }
+  @keyframes zs-grain-shift { 0% { transform: translate(0,0); } 25% { transform: translate(-2%,1%); } 50% { transform: translate(1%,-2%); } 75% { transform: translate(-1%,2%); } 100% { transform: translate(0,0); } }
+  body.zs-locked { overflow: hidden; }
+  /* No sidebar / scrollbar strip (user fix 2026-12-07): the previous
+     scrollbar-gutter:stable reserved a gutter at the right edge even
+     with no scrollbar, fixed inset:0 layers stopped before it, and the
+     dark #1c4839 body background showed as a clipped strip. Hide the
+     scrollbar completely instead -- no gutter is reserved, the scene
+     paints edge to edge, and programmatic window.scrollTo (gate0to1
+     auto-scroll) still works because scrolling itself stays enabled,
+     only the bar is invisible. Spacer removal cannot shift layout:
+     every layer is fixed and the document width never changes. */
+  html, body { scrollbar-width: none; -ms-overflow-style: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* Loader overlay: transparent — the gradient is #bg-gradient behind the
+     canvas and the number/logo are the canvas plane. Only the HUD status pin
+     ("LOADING...") is DOM. There is no glowing orb in Zero (REA §3). */
+  .zs-loader { position: fixed; inset: 0; z-index: 40; pointer-events: none; transition: opacity .6s ease, visibility .6s; }
+  .zs-loader.zs-done { opacity: 0; visibility: hidden; pointer-events: none; }
+  /* HUD status pin: pinned by the loader, vertically centred while the
+     loader overlay is up (Zero: body.webgl-loader-overlay .hud-status). */
+  .zs-hud-status { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; margin: 0; pointer-events: none; color: #fff; font-family: "PP Supply Mono", "Supply Sans", monospace; font-size: 13px; letter-spacing: .18em; background-image: linear-gradient(100deg, rgba(255,255,255,.85) 0% 35%, #fff 50%, rgba(255,255,255,.85) 65% 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; transition: opacity .4s ease, visibility .4s; }
+  .zs-hud-status.zs-off { opacity: 0; visibility: hidden; }
+
+  /* STEP 1: transparent so the frosted WebGL scene shows through the gate
+     (Zero's gate IS the iced scene + a ring hint, not an opaque panel).
+     The old opaque #d9f2e8 panel hid the whole ice pass at the gate. */
+  .zs-gate { position: fixed; inset: 0; z-index: 35; display: none; background: transparent; }
+  .zs-gate.show { display: block; }
+  #zs-draw { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  /* CENTRED + WHITE: the title sits at the exact centre of the guide
+     ring, like Zero's "DRAW A ZERO" at screen centre (REA), and the hint
+     sits just below the ring's bottom edge (ring radius = 0.28 * min(w,h)
+     = min(28vw, 28vh)). CENTRING OWNERSHIP (user fix 2026-12-06): GSAP
+     owns the centring via xPercent/yPercent -- there is deliberately NO
+     CSS translate on .zs-gate-text/.zs-gate-sub any more. Mixing a CSS
+     translate(-50%) with GSAP xPercent double-applies the -50% when
+     GSAP's rounding heuristic misses (fractional widths), which shifted
+     the title left by half its width (-66px in the user's screenshot).
+     text-indent .15em compensates the trailing .3em letter-spacing so
+     the GLYPHS, not just the box, are centred. Both were dark green
+     #1d3a2a on dark frost and barely readable; white + shadow/glow
+     reads on the frost. */
+  .zs-gate-text { pointer-events: none; position: absolute; left: 50%; top: 50%; margin: 0; color: #ffffff; font: 600 13px/1 "PP Supply Mono", monospace; letter-spacing: .3em; text-indent: .15em; text-shadow: 0 1px 12px rgba(0, 0, 0, .45), 0 0 28px rgba(255, 255, 255, .5); white-space: nowrap; will-change: transform, opacity; }
+  .zs-gate-sub { pointer-events: none; position: absolute; left: 50%; top: calc(50% + min(28vw, 28vh) + 28px); margin: 0; color: #ffffff; font: 400 13px/1.4 "Supply Sans", sans-serif; opacity: .85; text-shadow: 0 1px 10px rgba(0, 0, 0, .45), 0 0 20px rgba(255, 255, 255, .35); white-space: nowrap; will-change: transform, opacity; }
+
+  /* -100 BZ STEP 6 chrome. nav-black theme values verbatim from
+     REWARD_XP_REA.md section 8.3: light glass #ffffff73, text
+     #141414e6, border #0000000f, backdrop saturate(120%) blur(14px),
+     shadow 0 4px 16px #00000014 + inset 0 1px #fff9. HUD font is
+     Google Sans Flex/Code (loaded in index.astro); ruler + SCROLL
+     use the real PP Supply Mono OTF already in the pageState fonts. */
+  .zs-chrome { position: fixed; inset: 0; z-index: 30; pointer-events: none; visibility: hidden; }
+  .zs-chrome.show { visibility: visible; }
+  .zs-chrome button, .zs-chrome a, .zs-chrome input { pointer-events: auto; }
+  .zs-hud-left { position: absolute; top: 16px; left: 20px; display: flex; align-items: center; gap: 8px; opacity: 0; will-change: transform, opacity; }
+  .zs-audio { width: 42px; height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.45); color: rgba(20,20,20,.9); border: 1px solid rgba(0,0,0,.06); backdrop-filter: saturate(120%) blur(14px); -webkit-backdrop-filter: saturate(120%) blur(14px); box-shadow: 0 4px 16px rgba(0,0,0,.08), inset 0 1px rgba(255,255,255,.6); cursor: pointer; padding: 0; }
+  .zs-audio-dash { width: 14px; height: 2px; border-radius: 2px; background: currentColor; display: block; }
+  /* Desktop ruler (REA lv class): 300x60, top 16, centred, mask
+     fade 8%..92%. Ticks built in TS at 12px spacing. */
+  .zs-ruler { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 300px; height: 60px; opacity: 0; pointer-events: auto; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%); }
+  .zs-ruler-track { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; transition: opacity .25s ease; }
+  .zs-ruler-indicator { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 18px; background: rgba(0,0,0,.7); pointer-events: none; transition: opacity .25s ease; }
+  .zs-ruler-tick { position: absolute; top: 0; width: 12px; height: 100%; display: flex; flex-direction: column; align-items: center; }
+  .zs-ruler-line { width: 1px; background: rgba(0,0,0,.35); transform-origin: top; will-change: transform; }
+  .zs-ruler-tick.minor .zs-ruler-line { height: 9px; }
+  .zs-ruler-tick.major .zs-ruler-line { height: 18px; background: rgba(0,0,0,.6); }
+  .zs-ruler-label { margin-top: 3px; font: 400 12px/1 "PP Supply Mono", monospace; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: rgba(0,0,0,.45); }
+  .zs-ruler-tick.major.is-active .zs-ruler-label { color: rgba(0,0,0,.85); text-decoration: underline; text-underline-offset: 4px; }
+  .zs-ruler-nav { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; gap: 26px; padding-top: 2px; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+  .zs-ruler-nav button { background: none; border: 0; padding: 0 0 6px; font: 400 10px/1 "PP Supply Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: rgba(0,0,0,.65); cursor: pointer; position: relative; }
+  .zs-ruler-nav button::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 28px; height: 2px; background: rgba(0,0,0,.7); transform: translateX(-50%); transition: width .25s ease; }
+  .zs-ruler-nav button:hover::after, .zs-ruler-nav button.is-active::after { width: 40px; }
+  .zs-ruler-nav button.is-active { color: rgba(0,0,0,.9); }
+  .zs-ruler:hover .zs-ruler-track, .zs-ruler:hover .zs-ruler-indicator,
+  .zs-ruler:focus-within .zs-ruler-track, .zs-ruler:focus-within .zs-ruler-indicator { opacity: 0; }
+  .zs-ruler:hover .zs-ruler-nav, .zs-ruler:focus-within .zs-ruler-nav { opacity: 1; pointer-events: auto; }
+  /* Mobile ruler: 5 segmented bars + numeric count, top centre. */
+  .zs-ruler-mobile { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; opacity: 0; }
+  .zs-mtl-bars { display: flex; gap: 4px; }
+  .zs-mtl-bar { width: 34px; height: 3px; border-radius: 2px; background: rgba(0,0,0,.18); overflow: hidden; display: block; }
+  .zs-mtl-fill { display: block; width: 100%; height: 100%; background: rgba(0,0,0,.75); transform: scaleX(0); transform-origin: left; }
+  .zs-mtl-count { font: 400 12px/1 "PP Supply Mono", monospace; letter-spacing: .08em; color: rgba(0,0,0,.7); }
+  /* SCROLL idle prompt (REA section 8.2/8.3 verbatim values). */
+  .zs-scroll-prompt { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 26px; border-radius: 999px; background: rgba(255,255,255,.45); border: 1px solid rgba(0,0,0,.06); color: #2d6a54; font: 400 1.05rem/1 "PP Supply Mono", monospace; backdrop-filter: saturate(120%) blur(14px); -webkit-backdrop-filter: saturate(120%) blur(14px); opacity: 0; visibility: hidden; pointer-events: none; will-change: opacity; }
+  .zs-scroll-prompt-label { line-height: .75; transform: translateY(.07em); }
+  .zs-scroll-prompt-dot { width: 9px; height: 9px; border-radius: 50%; background: #2d6a54; flex-shrink: 0; animation: zs-scroll-bob 2s ease-in-out infinite; }
+  @keyframes zs-scroll-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+  @media (max-width: 768px) {
+    .zs-ruler { display: none; }
+    .zs-ruler-mobile { display: flex; }
+    /* Mobile HUD swap (REA section 9.2): XP top-left, audio right. */
+    .zs-hud-left { left: auto; right: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zs-scroll-prompt-dot { animation: none; }
+  }
+
+  /* PER FLOW blank landing state: a clean pale background, no text, no
+     reward. Sits above the canvas/grain (z 18), below the chrome (z 20).
+     Opacity is owned by GSAP (autoAlpha) in the gate-exit timeline; the
+     .show class only flips visibility. */
+  .zs-blank { position: fixed; inset: 0; z-index: 18; background: #eefaf3; opacity: 0; visibility: hidden; pointer-events: none; }
+  .zs-blank.show { visibility: visible; }
+  /* REMOVED 2026-12-06 (fix pass): the dummy text section + orb are
+     gone — .zs-text, .zs-orb, .zs-text-inner, .zs-text-title and
+     .zs-text-body were deleted with them. In Zero there is no text
+     section between the gate and "You Believed". */
+  /* XP PILL (this step): dummy styling only — plain pill, Figtree, dark
+     green ink on frosted white, top-right. Opacity is owned by GSAP
+     (autoAlpha) in animateXpTo(); the .show class only flips visibility. */
+  .zs-xp-pill { position: fixed; top: 16px; right: 20px; z-index: 30; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.45); border: 1px solid rgba(0,0,0,.06); border-radius: 999px; padding: 11px 16px; color: rgba(20,20,20,.9); font: 500 16px/1 "Google Sans Flex", "Google Sans Code", sans-serif; backdrop-filter: saturate(120%) blur(14px); -webkit-backdrop-filter: saturate(120%) blur(14px); box-shadow: 0 4px 16px rgba(0,0,0,.08), inset 0 1px rgba(255,255,255,.6); opacity: 0; visibility: hidden; pointer-events: none; }
+  .zs-xp-label { opacity: .6; }
+  @media (max-width: 768px) { .zs-xp-pill { right: auto; left: 20px; } }
+  .zs-xp-pill.show { visibility: visible; }
+  /* Gold XP ripple REMOVED 2026-12-07 on user order: the REA border
+     glow, the background flash and the two expanding rings are all
+     gone. The pill + count-up stay clean. */
+
+  /* gate0to1 whiteout mirror (REA §5): plain white, opacity driven by the
+     scrub (bg crossfade 0→67%, whiteout t=.83→1). Below the XP pill (z 22)
+     so the pill stays readable through the whiteout, above the text
+     section (z 19) so it whites the whole screen. */
+  .zs-whiteout { position: fixed; inset: 0; z-index: 21; background: #ffffff; opacity: 0; visibility: hidden; pointer-events: none; }
+  .zs-whiteout.show { visibility: visible; }
+  /* gate0to1 scroll spacer: 150vh of document height = 50vh of scrollable
+     distance (REA §5: gate0to1 is a 50vh auto-scroll). */
+  .zs-scroll-space { display: none; height: 150vh; }
+  .zs-scroll-space.show { display: block; }
+  /* "YOU BELIEVED" (this step, REA §7): clean pale mint/white ground —
+     stage1Background2 is solid white, stage1Background1 a mint dualRadial
+     sky — no frost, no cracks. Sprite: 691x311px at 1920x1000 (re-crop
+     1105x498, aspect 2.219), 340x153 on mobile, centred 25px above
+     centre. The width cap (691px / 86vw) is the REA value; the height
+     follows the new aspect. Dummy styling: the section is a plain ground
+     for the placeholder sprite; final art direction comes later. */
+  .zs-believed { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 130% 100% at 50% 35%, #f4f8f3 0%, #e9f2ea 38%, #d7e8dc 68%, #a9c8b8 100%); opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
+  /* Hover Lens (cursor REA 2026-12-07): fullscreen WebGL overlay.
+     The fragment shader writes Zero's dodge factor
+     b = clamp(vec3(1,.86,.62) * glow * discMask * .75, 0, .9) as the
+     source colour with alpha 1; mix-blend-mode: color-dodge then
+     computes backdrop/(1-b) — verbatim Zero fgPass — over the mint
+     bg AND the sprite lettering together. Outside the disc b=0, so
+     the dodge is identity and the canvas is invisible. Radius .26
+     aspect-corrected UV = diameter .52 x viewport height (~296px at
+     980x569, ~520px at 1920x1000), position set directly on
+     pointermove, NO lag (the old quickTo orb is deleted). */
+  .zs-hover-lens { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: color-dodge; }
+  /* Custom pixel cursor (cursor REA 2026-12-07): 56x56 fixed div,
+     atlas 216x144 in a 3x2 grid of 72px cells scaled to
+     background-size 168x112 (cell 72 -> 56), hotspot (0,0) so the
+     glyph top-left sits at the pointer point, z-index 999999 like
+     Zero, opacity fades .15s only on first show / pointerleave.
+     State background-positions are set from underflow-page.ts. */
+  .zs-cursor { position: fixed; left: 0; top: 0; z-index: 999999; width: 56px; height: 56px; pointer-events: none; opacity: 0; transition: opacity .15s ease; background-image: url("/underflow-page/ui/cursors_atlas.webp"); background-size: 168px 112px; background-repeat: no-repeat; background-position: 0 0; image-rendering: -webkit-optimize-contrast; will-change: transform; }
+  /* Native cursor off, scoped to the pageState root only (Zero injects it
+     site-wide; here it must not leak to other pages), fine pointers
+     only so touch/coarse devices keep native behaviour. Inline
+     style.cursor values (grab/grabbing on the gate canvas) stay
+     readable for state selection even though !important wins display. */
+  @media (hover: hover) and (pointer: fine) {
+    .zs, .zs *, .zs *::before, .zs *::after { cursor: none !important; }
+  }
+  .zs-believed.show { visibility: visible; pointer-events: auto; }
+  /* -100 step 2 hands canvas: fullscreen inside the believed
+     section, above its mint bg, below the sprite wrap (z1). */
+  .zs-stage1-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .zs-stage1-hands { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; pointer-events: none; filter: saturate(1.08); } /* LIGHT FIX: Zero fgPass saturation 1.08 whole frame incl hands/coins/portal */
+  .zs-believed-img-wrap { position: relative; z-index: 2; width: min(691px, 86vw); aspect-ratio: 1105 / 498; transform: translateY(-25px); will-change: transform; }
+  @media (max-width: 767px) { .zs-believed-img-wrap { width: min(340px, 86vw); transform: translateY(-12px); } }
+  /* Shader canvas fills the wrap exactly (same 691x311 box the img
+     had); the fallback img stays hidden unless WebGL fails, in which
+     case TS shows it fully revealed — never a wipe fallback. */
+  .zs-believed-canvas { display: block; width: 100%; height: 100%; filter: saturate(1.08); } /* LIGHT FIX: fgPass saturation on text too */
+  /* Step 4 sprite texts 2-4: absolute wraps, TS layout sets
+     left/top/width/height from the REA resize formula. */
+  .zs-stage1-sprite { position: absolute; z-index: 6; /* above godrays z5 plus-lighter + lens blur z3 + fg z4: additive rays washed dark text to unreadable mint */ visibility: hidden; pointer-events: none; will-change: transform; }
+  .zs-stage1-sprite-canvas { display: block; width: 100%; height: 100%; filter: saturate(1.08); } /* LIGHT FIX: fgPass saturation on text too */
+  .zs-stage1-sprite-img { display: none; width: 100%; height: auto; filter: saturate(1.08); }
+  #zs-sprite-college .zs-stage1-sprite-canvas, #zs-sprite-land-you .zs-stage1-sprite-canvas, #zs-sprite-a-job .zs-stage1-sprite-canvas,
+  #zs-sprite-college-img, #zs-sprite-land-you-img, #zs-sprite-a-job-img { filter: none; } /* -100 text: exact mint #96cdb4, no gray/desaturation overlay */
+  .zs-believed-img { display: none; width: 100%; height: auto; filter: saturate(1.08); }
+  /* fg intro (REA §5 teardown): mint vignette fading in 1s after a 1s
+     delay, power2.inOut — the stage-1 foreground slot. */
+  /* Step 3 fg: mint vignette + noise shader canvas (was a CSS
+     radial). Opacity is the fg intro tween (1s, delay .6s in
+     teardown); the shader alpha carries the radialPull shape. */
+  .zs-believed-fg { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; }
+  /* Lens blur (REA 2.5: focalRadius .3, falloff .3, maxBlur 16):
+     DOM approximation — backdrop blur masked to the frame edges
+     so centre (hands/text focal area) stays sharp. HUD is above
+     this layer and never blurred. Off under reduced motion. */
+  .zs-lens-blur { position: absolute; inset: 0; z-index: 3; pointer-events: none; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 50%, black 100%); -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 50%, black 100%); } /* LIGHT FIX: Zero lens blur maxBlur 16 focalRadius .3 falloff .3; ellipse radii 60% w/h with stops 50%/100% = sharp to 30% of each dim, full blur at 60% (aspect-corrected circle); blur 5px was far weaker than Zero */
+  @media (max-width: 767px) { .zs-lens-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); } } /* perf: large backdrop blur cost on mobile */
+  @media (prefers-reduced-motion: reduce) { .zs-lens-blur { display: none; } }
+  /* God rays: additive in Zero fgPass (finalRGB += rays*hv*12);
+     plus-lighter is the true DOM additive over bg+hands+text,
+     below Hover Lens/HUD. Screen fallback only where unsupported
+     (screen at x12 saturates harder, still closer than x0.6). */
+  .zs-stage1-godrays { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: plus-lighter; }
+  @supports not (mix-blend-mode: plus-lighter) { .zs-stage1-godrays { mix-blend-mode: screen; } }
+  /* BG JOB FIX: Zero hold zoom is bgPass uZoom only; hands zoom via
+     camera dolly +.03, fg/rays unzoomed. Scaling hands+fg+rays too
+     double-zoomed the frame and shifted hand framing at hold. */
+  .zs-stage1-bg { transform: scale(var(--gate-zoom-scale, 1)); }
+  /* Step 7 gate zoom grade: REA contrast 1.9 / exposure->0 / red
+     tint .85 is a post-pass grade; DOM form is a red vignette
+     overlay whose opacity TS drives with hold progress, plus
+     section contrast + layer scale (bg zoom). Pill/HUD above it
+     stay readable so the end state can be held and reversed. */
+  .zs-gate-zoom { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 42%, rgba(190,30,20,.34) 0%, rgba(150,18,12,.58) 55%, rgba(40,2,2,.94) 100%); }
+  .zs-hold-bloom { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(ellipse 75% 70% at 78% 12%, rgba(255,255,255,.98) 0%, rgba(240,255,246,.75) 38%, rgba(240,255,246,0) 72%), radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0%, rgba(231,255,238,.55) 26%, rgba(231,255,238,0) 58%), linear-gradient(rgba(238,255,244,.55), rgba(238,255,244,.55)); }
+  /* RED HOLD FIX: whole-frame red wash (overlay blend keeps
+     green hand vivid early, sky/hand/petals go red) + blackout
+     vignette expanding to full black by ~1.35s of press.
+     Both below .zs-taphold z7 so ring/label stay white. */
+  .zs-hold-red { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; mix-blend-mode: overlay; background: radial-gradient(ellipse 80% 75% at 72% 18%, rgba(255,64,40,.95) 0%, rgba(215,28,18,.82) 42%, rgba(120,10,8,.9) 78%, rgba(45,3,3,.96) 100%), linear-gradient(rgba(200,30,20,.72), rgba(140,14,10,.72)); }
+  .zs-hold-blackout { position: absolute; inset: -12%; z-index: 6; pointer-events: none; opacity: 0; will-change: transform, opacity; background: radial-gradient(ellipse 72% 68% at 50% 46%, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 38%, rgba(0,0,0,.92) 68%, #000 88%), linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.34)); }
+  .zs-taphold { position: absolute; left: 50%; top: 50%; z-index: 7; width: 88px; height: 88px; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+  .zs-taphold-btn { position: relative; width: 100%; height: 100%; border: 0; border-radius: 50%; padding: 0; background: radial-gradient(circle, rgba(255,255,255,0) 0% 30%, rgba(255,255,255,.85) 46%, rgba(255,255,255,.55) 62%, rgba(255,255,255,.18) 82%, rgba(255,255,255,0) 100%); box-shadow: 0 0 22px 6px rgba(255,255,255,.45), 0 0 54px 18px rgba(255,255,255,.18); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform .2s, background .15s, box-shadow .15s; overflow: visible; animation: zs-taphold-breathe 2.4s ease-in-out infinite; }
+  .zs-taphold-btn:hover { transform: scale(1.08); }
+  @keyframes zs-taphold-label-breathe { 0%,100% { opacity: .55; } 45% { opacity: 1; } }
+  @keyframes zs-taphold-breathe { 0%,100% { opacity: .55; transform: scale(.78); } 45% { opacity: 1; transform: scale(1.02); } }
+  .zs-taphold.holding .zs-taphold-btn { animation: none; opacity: 1; background: transparent; box-shadow: none; }
+  .zs-taphold.holding .zs-taphold-btn::before, .zs-taphold.holding .zs-taphold-btn::after { animation: none; opacity: 0; }
+  .zs-taphold.holding .zs-taphold-label { animation: none; opacity: 1; }
+  .zs-taphold-btn:active { transform: scale(.95); }
+  .zs-taphold-btn:focus-visible { outline: 2px solid #35702b; outline-offset: 4px; }
+  .zs-taphold-btn::before, .zs-taphold-btn::after { content: ""; pointer-events: none; position: absolute; top: 50%; left: 50%; width: 130%; height: 130%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0) 40%, rgba(255,255,255,.15) 64%, rgba(255,255,255,.9) 86%, #fff 94%, rgba(255,255,255,0) 96%); animation: zs-taphold-ripple 2.4s cubic-bezier(.22,1,.36,1) infinite; will-change: transform, opacity; }
+  .zs-taphold-btn::after { display: none; } /* one ripple per breath cycle, syncs with torus/label dim */
+  @keyframes zs-taphold-ripple { 0% { transform: translate(-50%,-50%) scale(.85); opacity: 0; } 18% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } } /* ripple to ~250px at 980x569 */
+  .zs-taphold-hit { position: absolute; inset: -30px; border-radius: 50%; pointer-events: auto; }
+  .zs-taphold-stroke { position: absolute; inset: 0; box-sizing: border-box; border: 2px solid rgba(255,255,255,0); border-radius: 50%; pointer-events: none; transition: border-color .15s; } .zs-taphold.holding .zs-taphold-stroke { border-color: rgba(255,255,255,.35); }
+  .zs-taphold-progress { position: absolute; top: 50%; left: 50%; width: 112%; height: 112%; overflow: visible; transform: translate(-50%,-50%) rotate(-90deg); pointer-events: none; }
+  .zs-taphold-progress circle { fill: none; stroke: #fff; stroke-width: 4.5px; stroke-linecap: round; stroke-dasharray: 289.026; stroke-dashoffset: 289.026; filter: drop-shadow(0 0 4px rgba(255,255,255,.65)); }
+  .zs-taphold-label { position: absolute; top: 50%; left: calc(100% + 25px); transform: translateY(-50%); white-space: pre-line; text-align: left; text-transform: uppercase; color: #fff; font: 700 1.4rem/1.05 "PP Supply Mono", monospace; text-shadow: 0 1px 8px rgba(20,50,38,.35); pointer-events: none; animation: zs-taphold-label-breathe 2.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .zs-taphold-btn::before, .zs-taphold-btn::after { animation: none; opacity: 0; } }
+  /* Gate guard (FIX 1): no stage text while the gate is up. There is no
+     stage text in the per-flow build at all; this is the backup. */
+  body.zs-gating .zs-stage-text { opacity: 0 !important; pointer-events: none !important; }
+  /* -75 BZ: But sprite over taphold/gate grade (textPass slot). */
+  .zs-but-sprite { z-index: 3; } /* stage2 intro beat, above hands, below fg */
+  /* -75 BZ stage2 section: white page theme (bundle setPageTheme
+     white on stage2 enter); video cover bg, background2 end
+     crossfade (uProgress hv(t,.93,1) -> img opacity), hands canvas
+     saturate 1.08 like stage1 (fgPass), black radialPull fg:
+     CSS form of procedural params top .03 / bottom centre .35 /
+     bottom corners 1 / centre 0 sigma .25 — radial + bottom linear
+     approximation, noted in TS. */
+  .zs-stage2 { position: fixed; inset: 0; z-index: 20; background: #fff; opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
+  .zs-stage2.show { visibility: visible; pointer-events: auto; }
+  .zs-stage2-video { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .zs-stage2-bg2 { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; pointer-events: none; }
+  .zs-stage2-hands { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; pointer-events: none; filter: saturate(1.08); }
+  .zs-bullshit-sprite { z-index: 2; }
+  /* Glass refraction + vignette + per-pixel noise live in the
+     stage2 canvas composite shader (Zero glassShardPass/fgPass
+     order: glass -> vignette -> noise -> headline/But DOM ->
+     shatter in canvas last). No DOM grain/fg layers. */
+  .zs-stage2-grade { z-index: 6; }
+  /* -50 BZ stage3: sage gradient ground (procedural bg B centre
+     134,163,144 -> edge 34,52,42), bg1 img crossfades out
+     .175-.35 then whole bg opacity out .55-.7 in TS. */
+  .zs-stage3 { position: fixed; inset: 0; z-index: 20; opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse 120% 95% at 50% -10%, rgb(134,163,144) 0%, rgb(68,102,82) 50%, rgb(34,52,42) 100%); /* Zero bg B exact: gradient data o=e/255-1, bright TOP-centre, dark bottom/corners (REA bundle 2026-12-09) */ }
+  .zs-stage3.show { visibility: visible; pointer-events: auto; }
+  .zs-stage3-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; will-change: opacity, transform; }
+  .zs-stage3-bg-b { position: absolute; inset: 0; z-index: 1; /* above bg A img (DOM order had B under A, crossfade read flat), canvas z1 later in DOM stays above */ opacity: 0; pointer-events: none; will-change: opacity, transform, background; background: radial-gradient(ellipse 130% 95% at 50% -10%, rgb(134,163,144) 0%, rgb(68,102,82) 50%, rgb(34,52,42) 100%); } /* Zero bg B sage exact orientation: bright top-centre pool, animated shrink+rise in updateStage3 */
+  .zs-stage3-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; pointer-events: none; filter: saturate(1.08); }
+  .zs-stage3-fx { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; } /* fg radialPull black vignette + per-pixel noise shader (Zero fgPass carry-over), sprites z3 above */
+  .zs-stage3-sprite { z-index: 3; }
+  .zs-stage3-sprite .zs-stage1-sprite-img { display: block; opacity: 0; }
+  .zs-taphold3 { z-index: 7; }
+  .zs-stage3-whiteout { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+
