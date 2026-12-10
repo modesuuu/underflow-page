@@ -1,0 +1,83 @@
+---
+// Shared SEO head: title, description, canonical, Open Graph,
+// Twitter card, and JSON-LD structured data for every page.
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+}
+
+const {
+  title = "Underflow — Find your people. Build together.",
+  description = "Underflow — find your people, build together. One place for student teams: collaborations, applications, circles, tasks.",
+  path = "/",
+} = Astro.props;
+
+const site = Astro.site ?? new URL("https://underflow.lorem.web.id");
+const canonical = new URL(path, site).href;
+const ogImage = new URL("/og-image.png", site).href;
+const logo = new URL("/favicon.png", site).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://underflow.lorem.web.id/#organization",
+      name: "Underflow",
+      url: "https://underflow.lorem.web.id/",
+      logo,
+      description:
+        "Collaboration platform for students and portfolio seekers. Find teammates, apply to projects, and build together in one place.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://underflow.lorem.web.id/#website",
+      name: "Underflow",
+      url: "https://underflow.lorem.web.id/",
+      publisher: { "@id": "https://underflow.lorem.web.id/#organization" },
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://underflow.lorem.web.id/#app",
+      name: "Underflow",
+      url: "https://underflow.lorem.web.id/",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description:
+        "One place for student teams: collaborations, applications, circles, and tasks. Free for every student.",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      publisher: { "@id": "https://underflow.lorem.web.id/#organization" },
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content="index, follow" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Underflow" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Underflow. Find your people. Build together." />
+<meta property="og:locale" content="en_US" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content="Underflow. Find your people. Build together." />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
