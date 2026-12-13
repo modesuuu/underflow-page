@@ -13,7 +13,7 @@ const {
   path = "/",
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://underflow.lorem.web.id");
+const site = Astro.site ?? new URL("https://underflow.web.id");
 const canonical = new URL(path, site).href;
 const ogImage = new URL("/og-image.png", site).href;
 const logo = new URL("/favicon.png", site).href;
@@ -23,26 +23,26 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://underflow.lorem.web.id/#organization",
+      "@id": "https://underflow.web.id/#organization",
       name: "Underflow",
-      url: "https://underflow.lorem.web.id/",
+      url: "https://underflow.web.id/",
       logo,
       description:
         "Student teams use Underflow to find teammates, review applications, chat in circles, and track tasks, all in one place. Free for students.",
     },
     {
       "@type": "WebSite",
-      "@id": "https://underflow.lorem.web.id/#website",
+      "@id": "https://underflow.web.id/#website",
       name: "Underflow",
-      url: "https://underflow.lorem.web.id/",
-      publisher: { "@id": "https://underflow.lorem.web.id/#organization" },
+      url: "https://underflow.web.id/",
+      publisher: { "@id": "https://underflow.web.id/#organization" },
       inLanguage: "en",
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://underflow.lorem.web.id/#app",
+      "@id": "https://underflow.web.id/#app",
       name: "Underflow",
-      url: "https://underflow.lorem.web.id/",
+      url: "https://underflow.web.id/",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description:
@@ -52,7 +52,7 @@ const jsonLd = {
         price: "0",
         priceCurrency: "USD",
       },
-      publisher: { "@id": "https://underflow.lorem.web.id/#organization" },
+      publisher: { "@id": "https://underflow.web.id/#organization" },
     },
   ],
 };

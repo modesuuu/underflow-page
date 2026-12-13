@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://underflow.lorem.web.id/sitemap.xml
+Sitemap: https://underflow.web.id/sitemap.xml
